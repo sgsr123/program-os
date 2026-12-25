@@ -1,0 +1,100 @@
+{
+  "epics": [
+    {
+      "epic": "ALPHA-H1",
+      "team": "alpha",
+      "size": 24,
+      "baseline_start": "2025-02-05",
+      "committed_finish": "2025-04-02",
+      "actual_finish": "2025-03-26"
+    },
+    {
+      "epic": "ALPHA-H2",
+      "team": "alpha",
+      "size": 16,
+      "baseline_start": "2025-03-26",
+      "committed_finish": "2025-05-02",
+      "actual_finish": "2025-05-14"
+    },
+    {
+      "epic": "ALPHA-H3",
+      "team": "alpha",
+      "size": 14,
+      "baseline_start": "2025-05-14",
+      "committed_finish": "2025-06-17",
+      "actual_finish": "2025-06-16"
+    },
+    {
+      "epic": "ALPHA-H4",
+      "team": "alpha",
+      "size": 22,
+      "baseline_start": "2025-06-16",
+      "committed_finish": "2025-08-06",
+      "actual_finish": "2025-09-04"
+    },
+    {
+      "epic": "ALPHA-H5",
+      "team": "alpha",
+      "size": 15,
+      "baseline_start": "2025-09-04",
+      "committed_finish": "2025-10-09",
+      "actual_finish": "2025-10-08"
+    },
+    {
+      "epic": "ALPHA-H6",
+      "team": "alpha",
+      "size": 16,
+      "baseline_start": "2025-10-08",
+      "committed_finish": "2025-11-14",
+      "actual_finish": "2025-11-07"
+    },
+    {
+      "epic": "BRAVO-H1",
+      "team": "bravo",
+      "size": 13,
+      "baseline_start": "2025-02-05",
+      "committed_finish": "2025-03-13",
+      "actual_finish": "2025-03-06"
+    },
+    {
+      "epic": "BRAVO-H2",
+      "team": "bravo",
+      "size": 22,
+      "baseline_start": "2025-03-06",
+      "committed_finish": "2025-05-07",
+      "actual_finish": "2025-04-29"
+    },
+    {
+      "epic": "BRAVO-H3",
+      "team": "bravo",
+      "size": 20,
+      "baseline_start": "2025-04-29",
+      "committed_finish": "2025-06-24",
+      "actual_finish": "2025-06-19"
+    },
+    {
+      "epic": "BRAVO-H4",
+      "team": "bravo",
+      "size": 24,
+      "baseline_start": "2025-06-19",
+      "committed_finish": "2025-08-26",
+      "actual_finish": "2025-10-06"
+    },
+    {
+      "epic": "BRAVO-H5",
+      "team": "bravo",
+      "size": 21,
+      "baseline_start": "2025-10-06",
+      "committed_finish": "2025-12-03",
+      "actual_finish": "2025-12-08"
+    },
+    {
+      "epic": "BRAVO-H6",
+      "team": "bravo",
+      "size": 15,
+      "baseline_start": "2025-12-08",
+      "committed_finish": "2026-01-19",
+      "actual_finish": "2025-12-31"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 
 - [x] 1. Phase 0: environment, interview, `config/sources.json`
 - [x] 2. Layout, `CLAUDE.md`, `RULES.md`, schemas
-- [ ] 3. `scripts/lib/common.py`, `make_fixtures.py`
+- [x] 3. `scripts/lib/common.py`, `make_fixtures.py`
 - [ ] 4. Adapters and analysis scripts
 - [ ] 5. Check scripts, `sync_surfaces.py`, git pre-commit hook
 - [ ] 6. Claude hooks, `.vscode/tasks.json`
@@ -41,6 +41,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 ## Log
 
 - Steps 1–2: probe and interview recorded; every JSONL starts with its `_schema` line.
+- Step 3: `python3 -m unittest tests.test_common tests.test_make_fixtures` exits 0; fixtures are byte-identical on Python 3.9.6 and 3.13.5.
 
 ## Decisions made during the build
 

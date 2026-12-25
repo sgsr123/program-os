@@ -1,0 +1,47 @@
+{
+  "goal": "Replace the synthetic checkout service without interrupting orders",
+  "outcomes": [
+    "Checkout error rate at or below 0.5% for 14 days after launch",
+    "95th percentile checkout time under 800 ms",
+    "The old service is switched off"
+  ],
+  "scope_query": "epic in (ALPHA-E1, ALPHA-E2, BRAVO-E1, BRAVO-E2, CHARLIE-E1, CHARLIE-E2) or label = fixture-program",
+  "in_scope_epics": [
+    "ALPHA-E1",
+    "ALPHA-E2",
+    "BRAVO-E1",
+    "BRAVO-E2",
+    "CHARLIE-E1",
+    "CHARLIE-E2"
+  ],
+  "scope_labels": [
+    "fixture-program"
+  ],
+  "teams": [
+    "alpha",
+    "bravo",
+    "charlie"
+  ],
+  "audiences": [
+    "director",
+    "steerco"
+  ],
+  "sources": [
+    "fixture-tracker",
+    "fixture-git"
+  ],
+  "definition_of_done": [
+    "merge",
+    "deploy:prod"
+  ],
+  "aging_wip_threshold": 3,
+  "baseline": {
+    "date": "2026-01-05",
+    "committed_finish": "2026-07-17",
+    "scope_count": 440
+  },
+  "_freshness": {
+    "last_reviewed": "2026-06-15",
+    "stale_after_days": 14
+  }
+}
