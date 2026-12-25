@@ -15,7 +15,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 | gh | installed and signed in |
 | VS Code | 1.148.0 with the bundled Copilot extension |
 | Prompt key | `agent: agent`. Confirmed in VS Code's bundled customization docs, so nothing to confirm |
-| Copilot hooks | VS Code 1.148 documents agent hooks and can load `.claude/settings.json`. None are wired for Copilot, because no real event has been captured. The Claude hooks fail open on events they do not recognise |
+| Copilot hooks | VS Code 1.148 documents agent hooks and can load `.claude/settings.json`. None are wired for Copilot, because no real event has been captured. `chat.useClaudeHooks` is off by default. Leave it off: VS Code does not set `CLAUDE_PROJECT_DIR`, so the hook command would not find its script, exit 2, and block every call |
 | Connectors (Claude) | Gmail, Google Calendar, Google Drive, Todoist, Claude Docs. No issue tracker, roadmap, wiki or chat connector |
 | Connectors (Copilot) | unprobed; `/program-onboard` fills this in |
 
@@ -32,8 +32,8 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - [x] 2. Layout, `CLAUDE.md`, `RULES.md`, schemas
 - [x] 3. `scripts/lib/common.py`, `make_fixtures.py`
 - [x] 4. Adapters and analysis scripts
-- [ ] 5. Check scripts, `sync_surfaces.py`, git pre-commit hook
-- [ ] 6. Claude hooks, `.vscode/tasks.json`
+- [x] 5. Check scripts, `sync_surfaces.py`, git pre-commit hook
+- [x] 6. Claude hooks, `.vscode/tasks.json`
 - [ ] 7. The ten skills, each run on fixtures
 - [ ] 8. `verify_build.py` exits 0
 - [ ] 9. Two-agent parity check; live backtest
@@ -43,6 +43,8 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Steps 1–2: probe and interview recorded; every JSONL starts with its `_schema` line.
 - Step 3: `python3 -m unittest tests.test_common tests.test_make_fixtures` exits 0; fixtures are byte-identical on Python 3.9.6 and 3.13.5.
 - Step 4: 76 tests exit 0 on Python 3.13.5 and 3.9.6; the fixture pipeline writes a status pack; repeated runs give the same bytes.
+- Step 5: `tests.test_checks` exits 0; `install_git_hooks.py` run, so every commit from here goes through the hook.
+- Step 6: `tests.test_claude_hooks` exits 0 (10 read names pass; 10 write names, 5 commands and 16 disguised commands are blocked). Hooks load at session start, so they are live only after a restart in this folder.
 
 ## Decisions made during the build
 
@@ -55,6 +57,8 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - `status_pack.py` compares against the last report dated before the snapshot, so writing a report
   never changes the pack, and both agents get the same bytes.
 - An identical forecast is logged once, so re-running a status does not skew the calibration.
+- The `.allow-jsonl-rewrite` file opens only the Claude edit guard. The pre-commit hook has no escape
+  hatch, so a deliberate migration needs a person to run `git commit --no-verify`.
 
 ## Blocked
 

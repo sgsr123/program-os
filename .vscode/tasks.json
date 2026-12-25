@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Program OS: briefing",
+      "type": "shell",
+      "command": "python3 scripts/briefing.py",
+      "windows": {"command": "py -3 scripts/briefing.py"},
+      "presentation": {"reveal": "always", "panel": "dedicated"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Program OS: verify",
+      "type": "shell",
+      "command": "python3 scripts/verify_build.py",
+      "windows": {"command": "py -3 scripts/verify_build.py"},
+      "presentation": {"reveal": "always", "panel": "dedicated"},
+      "problemMatcher": []
+    }
+  ]
+}
