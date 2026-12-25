@@ -1,6 +1,6 @@
 import json
-import os
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 from tests.helper import REPO, RootCase, common, run
 
@@ -22,6 +22,12 @@ SAFE_COMMANDS = ["git status", "git commit -m 'push the button'", "grep -r 'git 
                  "python3 scripts/outbox.py propose --tool Bash --target origin --summary Push --payload 'git push origin x'"]
 
 
+def each(fn, items):
+    """[(item, fn(item))], a few processes at a time."""
+    with ThreadPoolExecutor(4) as pool:
+        return list(zip(items, pool.map(fn, items)))
+
+
 class HookCase(RootCase):
     def hook(self, name, event):
         return run("hooks/claude/%s.py" % name, root=self.root, stdin=event if isinstance(event, str) else json.dumps(event))
@@ -33,17 +39,13 @@ class TestOutwardGuard(HookCase):
                                            "tool_input": {"command": command} if command else {}}).returncode
 
     def test_names(self):
-        for t in READ_TOOLS:
-            self.assertEqual(self.code(t), 0, t)
-        for t in WRITE_TOOLS:
-            self.assertEqual(self.code(t), 2, t)
+        for t, code in each(self.code, READ_TOOLS + WRITE_TOOLS):
+            self.assertEqual(code, 0 if t in READ_TOOLS else 2, t)
         self.assertEqual(self.code("mcp__ccd_turn__update_plan"), 0)      # on the allow list
 
     def test_commands(self):
-        for c in WRITE_COMMANDS + SNEAKY:
-            self.assertEqual(self.code("Bash", c), 2, c)
-        for c in SAFE_COMMANDS:
-            self.assertEqual(self.code("Bash", c), 0, c)
+        for c, code in each(lambda c: self.code("Bash", c), WRITE_COMMANDS + SNEAKY + SAFE_COMMANDS):
+            self.assertEqual(code, 0 if c in SAFE_COMMANDS else 2, c)
 
     def outbox(self, *a):
         self.run_ok("scripts/outbox.py", *a)
@@ -77,9 +79,10 @@ class TestOutwardGuard(HookCase):
 
 class TestFailOpen(HookCase):
     def test_bad_input_never_locks_the_session(self):
-        for h in ("outward_guard", "guard_jsonl", "verify_grounding", "session_start"):
-            for event in ("not json", "", "[]", "{}", '{"tool_name": 5}', '{"tool_input": "x", "tool_name": "Write"}'):
-                self.assertEqual(self.hook(h, event).returncode, 0, (h, event))
+        cases = [(h, event) for h in ("outward_guard", "guard_jsonl", "verify_grounding", "session_start")
+                 for event in ("not json", "", "[]", "{}", '{"tool_name": 5}', '{"tool_input": "x", "tool_name": "Write"}')]
+        for case, r in each(lambda c: self.hook(*c), cases):
+            self.assertEqual(r.returncode, 0, case)
 
     def test_broken_config_does_not_lock_the_session(self):
         (self.root / "config/outward-tools.json").write_text("{broken")

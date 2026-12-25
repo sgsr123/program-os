@@ -35,8 +35,8 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - [x] 5. Check scripts, `sync_surfaces.py`, git pre-commit hook
 - [x] 6. Claude hooks, `.vscode/tasks.json`
 - [x] 7. The ten skills, each run on fixtures
-- [ ] 8. `verify_build.py` exits 0
-- [ ] 9. Two-agent parity check; live backtest
+- [x] 8. `verify_build.py` exits 0
+- [ ] 9. Two-agent parity check; live backtest. **Pending**: both need something outside this session (see below)
 
 ## Log
 
@@ -47,6 +47,16 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Step 6: `tests.test_claude_hooks` exits 0 (10 read names pass; 10 write names, 5 commands and 16 disguised commands are blocked). Hooks load at session start, so they are live only after a restart in this folder.
 - Step 7: all ten skills ran on the fixture program; outputs in `programs/fixture/`. Three gates failed, on exactly the planted faults: `raid-review` (R-003, R-007), `dependency-map` (the three cycle items), `meeting-debrief` (A-005, no owner).
 - Defect found and fixed in step 7: a scope-growth forecast with no finish date gave a blank with no reason. It now says which team takes in work faster than it finishes it.
+- Step 8: `python3 scripts/verify_build.py` exits 0 on Python 3.13.5 and 3.9.6. Pooled backtest over 345 points: P85 84.3%, P50 59.7%; regime change found on 10 of 10 seeds. A copy with three planted defects failed 4 of 10 checks. A fresh clone gave the same `status-pack.json` bytes.
+
+## Pending (step 9 and §7c)
+
+- **Live hook check.** Restart Claude Code in this folder and trust the project hooks. The briefing should appear at the start.
+- **Two-agent parity.** Claude Code's half is done. In VS Code, on this branch, run `/session-boot` then `/status-trueup` for
+  `fixture` in Copilot agent mode. Compare `programs/fixture/cache/2026-06-19/status-pack.json` with the one here, apart from
+  `memory_entries`, the count in the grounding line, and record ids.
+- **Copilot tool names.** `/program-onboard` step 1, run in Copilot.
+- **Live backtest, known answer, shadow run, behaviour over time.** These need a real program. Ten or more closed epics for the backtest.
 
 ## Decisions made during the build
 
