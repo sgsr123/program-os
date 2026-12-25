@@ -1,0 +1,29 @@
+{
+  "people": [
+    {
+      "name": "Asha Rao",
+      "role": "alpha team lead",
+      "decision_rights": "team scope"
+    },
+    {
+      "name": "Ben Okafor",
+      "role": "bravo team lead",
+      "decision_rights": "team scope"
+    },
+    {
+      "name": "Chen Li",
+      "role": "charlie team lead",
+      "decision_rights": "team scope"
+    },
+    {
+      "name": "Dana Brooks",
+      "role": "program manager",
+      "decision_rights": "program scope below the committed date"
+    },
+    {
+      "name": "Eli Novak",
+      "role": "director, steering committee chair",
+      "decision_rights": "date, scope and staffing"
+    }
+  ]
+}

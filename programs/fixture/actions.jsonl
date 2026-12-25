@@ -1,0 +1,1 @@
+{"_schema": "action", "_version": "1", "_append_only": true, "_required": ["id", "raised_date", "owner", "due", "text", "source_quote"], "_fields": {"id": "A-NNN", "raised_date": "", "owner": "", "due": "", "text": "", "source_quote": "the words that created it", "source_ref": "", "status": "open|done|dropped|archived", "closed_date": ""}}

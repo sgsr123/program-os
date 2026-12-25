@@ -31,7 +31,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - [x] 1. Phase 0: environment, interview, `config/sources.json`
 - [x] 2. Layout, `CLAUDE.md`, `RULES.md`, schemas
 - [x] 3. `scripts/lib/common.py`, `make_fixtures.py`
-- [ ] 4. Adapters and analysis scripts
+- [x] 4. Adapters and analysis scripts
 - [ ] 5. Check scripts, `sync_surfaces.py`, git pre-commit hook
 - [ ] 6. Claude hooks, `.vscode/tasks.json`
 - [ ] 7. The ten skills, each run on fixtures
@@ -42,12 +42,19 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 
 - Steps 1–2: probe and interview recorded; every JSONL starts with its `_schema` line.
 - Step 3: `python3 -m unittest tests.test_common tests.test_make_fixtures` exits 0; fixtures are byte-identical on Python 3.9.6 and 3.13.5.
+- Step 4: 76 tests exit 0 on Python 3.13.5 and 3.9.6; the fixture pipeline writes a status pack; repeated runs give the same bytes.
 
 ## Decisions made during the build
 
 - Most connector tools were judged read or write by name (`judged_by: name`); the six ambiguous
   ones were judged by description. Anything unclear went in the deny list, so the cost of a
   wrong guess is one extra approval.
+- A program forecast is the latest finish across its teams, trial by trial. One pooled throughput
+  would assume that any team can finish any item.
+- Evidence dated before an issue's last reopen does not count for its current Done.
+- `status_pack.py` compares against the last report dated before the snapshot, so writing a report
+  never changes the pack, and both agents get the same bytes.
+- An identical forecast is logged once, so re-running a status does not skew the calibration.
 
 ## Blocked
 

@@ -221,6 +221,17 @@ def fmt_utc(d):
     return parse_utc(d).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def display_time(d):
+    """A stored UTC time in the display time zone from config/calendar.json."""
+    name = load_json(ROOT / "config/calendar.json", {"display_timezone": "UTC"}).get("display_timezone", "UTC")
+    try:
+        import zoneinfo
+        zone = UTC if name == "UTC" else zoneinfo.ZoneInfo(name)
+    except Exception:      # no time zone data on this machine: show UTC, and say so
+        name, zone = "UTC", UTC
+    return parse_utc(d).astimezone(zone).strftime("%Y-%m-%d %H:%M ") + name
+
+
 def parse_date(value):
     return dt.date.fromisoformat(str(value)[:10])
 
@@ -435,6 +446,9 @@ def staged_bytes(path):
 
 def run_main(fn):
     """Run a script's main(); a CheckError prints to stderr and exits 1."""
+    for stream in (sys.stdout, sys.stderr):      # Windows consoles may default to a narrow encoding
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     try:
         sys.exit(fn() or 0)
     except CheckError as e:

@@ -1,0 +1,1 @@
+{"_schema": "decision", "_version": "1", "_append_only": true, "_required": ["id", "date", "question", "decision", "approver"], "_fields": {"id": "D-NNN", "date": "", "question": "", "options": [], "decision": "", "driver": "", "approver": "", "contributors": [], "informed": [], "rationale": "", "source": "", "revisit_trigger": "", "status": "active|archived"}}
