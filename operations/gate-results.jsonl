@@ -1,1 +1,23 @@
 {"_schema": "gate-result", "_version": "1", "_append_only": true, "_required": ["date", "skill", "gate", "result"], "_fields": {"date": "", "skill": "", "program": "", "gate": "", "result": "pass|fail|warning|skipped", "findings": 0, "notes": ""}}
+{"date": "2026-12-25T23:49:41Z", "skill": "program-onboard", "program": "fixture", "gate": "definition_of_done_is_checkable", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "program-onboard", "program": "fixture", "gate": "scope_query_returns_items", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "program-onboard", "program": "fixture", "gate": "sources_reachable_or_gap_stated", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "status-trueup", "program": "fixture", "gate": "decision_named", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "status-trueup", "program": "fixture", "gate": "every_done_has_evidence", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "status-trueup", "program": "fixture", "gate": "denominator_stated", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "status-trueup", "program": "fixture", "gate": "not_covered_listed", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "status-trueup", "program": "fixture", "gate": "forecast_attached", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:50:55Z", "skill": "forecast", "program": "fixture", "gate": "backtest_passed_for_this_program_or_fixtures", "result": "pass", "findings": 0, "notes": "fixture history: P85 0.77, P50 0.51, n=35"}
+{"date": "2026-12-25T23:50:55Z", "skill": "forecast", "program": "fixture", "gate": "stability_stated", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:50:55Z", "skill": "raid-review", "program": "fixture", "gate": "owner_trigger_due_on_every_item", "result": "fail", "findings": 2, "notes": "R-003, R-007: exactly the planted faults in expected.json"}
+{"date": "2026-12-25T23:51:24Z", "skill": "dependency-map", "program": "fixture", "gate": "every_cross_team_blocker_has_owner_and_need_by", "result": "fail", "findings": 3, "notes": "ALPHA-73, BRAVO-77, CHARLIE-324: exactly the planted cycle in expected.json"}
+{"date": "2026-12-25T23:51:24Z", "skill": "dependency-map", "program": "fixture", "gate": "cycles_reported", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:51:49Z", "skill": "meeting-debrief", "program": "fixture", "gate": "no_action_without_owner_and_due", "result": "fail", "findings": 1, "notes": "A-005: exactly the planted fault in expected.json"}
+{"date": "2026-12-25T23:51:49Z", "skill": "meeting-debrief", "program": "fixture", "gate": "every_item_quotes_source", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:27Z", "skill": "steerco-prep", "program": "fixture", "gate": "one_decision_per_memo", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:27Z", "skill": "steerco-prep", "program": "fixture", "gate": "options_include_do_nothing", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:27Z", "skill": "steerco-prep", "program": "fixture", "gate": "forecast_attached", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:28Z", "skill": "premortem", "program": "fixture", "gate": "each_cause_has_trigger", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:50Z", "skill": "retro-to-memory", "program": "fixture", "gate": "forecasts_scored", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:50Z", "skill": "retro-to-memory", "program": "fixture", "gate": "at_least_one_prevention", "result": "pass", "findings": 0, "notes": ""}
+{"date": "2026-12-25T23:52:59Z", "skill": "session-boot", "program": "fixture", "gate": "checks_run", "result": "pass", "findings": 0, "notes": ""}

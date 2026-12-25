@@ -46,7 +46,7 @@ EXTRA_FIELDS = {
         "epics": "epics in scope; empty = whole program scope",
         "target_date": "mc-howmany only",
         "p_committed": "share of trials finished by committed_date",
-        "stability_reason": "", "insufficient_history": False, "shared_throughput": False,
+        "stability_reason": "", "no_date_reason": "why a percentile has no date", "insufficient_history": False, "shared_throughput": False,
         "brier": "set when scored",
     },
 }

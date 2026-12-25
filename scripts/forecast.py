@@ -23,7 +23,7 @@ import flow_metrics  # noqa: E402
 
 TRIALS = 10000
 MIN_ACTIVE_DAYS = 20
-HORIZON = 1500     # working days; a trial that runs longer has no date
+HORIZON = 500      # working days, about two years; a trial that runs longer has no date
 
 
 def stability(team_issues, as_of, cal):
@@ -58,11 +58,15 @@ def _trial_days(pool, remaining, trials, rng, arrivals=None):
                 days, left = days + chunk, left - run[-1]
         return out
     for _ in range(trials):
-        left, days = remaining, 0
-        while left > 0 and days <= HORIZON:
-            days += 1
-            left += rng.choice(arrivals) - rng.choice(pool)
-        out.append(days)
+        left, days, found = remaining, 0, None
+        while found is None and days <= HORIZON:
+            net = itertools.accumulate(a - b for a, b in zip(rng.choices(arrivals, k=50), rng.choices(pool, k=50)))
+            for n, change in enumerate(net, 1):
+                if left + change <= 0:
+                    found = days + n
+                    break
+            days, left = days + 50, left + change
+        out.append(found or HORIZON + 1)
     return out
 
 
@@ -85,7 +89,7 @@ def when(issues, as_of, cal, teams=None, epics=None, scope_keys=None, trials=TRI
     remaining = [i for i in scope if i["category"] != "done"]
     owners = sorted(set(teams or []) | {i["team"] for i in remaining})
     base = cal.last_complete(as_of)
-    joint, by_team, reasons = [0] * trials, {}, []
+    joint, by_team, reasons, stuck = [0] * trials, {}, [], []
     for team in owners:
         mine = [i for i in issues if i["team"] == team]
         left = sum(1 for i in remaining if i["team"] == team)
@@ -105,6 +109,11 @@ def when(issues, as_of, cal, teams=None, epics=None, scope_keys=None, trials=TRI
             **(_percentiles(result, base, cal) if result else {"p50": "", "p85": "", "p95": ""}))
         if left:
             reasons.append("%s: %s" % (team, why))
+        if result is None and left:
+            stuck.append("%s has open items and no finished items in the window" % team)
+        elif result and common.percentile(result, 50) > HORIZON:
+            stuck.append("%s: new items (%.2f per working day) keep up with finished items (%.2f), so most trials never close the scope"
+                         % (team, sum(arrivals) / len(days), sum(pool) / len(days)))
         joint = None if result is None or joint is None else [max(a, b) for a, b in zip(joint, result)]
     live = [t for t in by_team.values() if t["remaining_items"]] or list(by_team.values())
     labels = {t["stability"] for t in live}
@@ -113,7 +122,7 @@ def when(issues, as_of, cal, teams=None, epics=None, scope_keys=None, trials=TRI
     out.update(_percentiles(joint, base, cal) if joint else {"p50": "", "p85": "", "p95": ""})
     out.update({"committed_date": committed or "", "p_committed": None,
                 "stability": "unstable" if "unstable" in labels else ("unknown" if "unknown" in labels or not labels else "stable"),
-                "stability_reason": "; ".join(reasons),
+                "stability_reason": "; ".join(reasons), "no_date_reason": "; ".join(stuck),
                 "insufficient_history": any(t["insufficient_history"] for t in live),
                 "shared_throughput": any(t["shared_throughput"] for t in live), "by_team": by_team})
     if committed and joint:

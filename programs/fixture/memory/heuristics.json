@@ -1,0 +1,12 @@
+{
+  "heuristics": [
+    {
+      "rule": "When a team loses people, forecast from its rate since the change, and call the forecast unstable until 90 working days have passed.",
+      "context": "team charlie, week 16",
+      "enforcement": "advisory",
+      "last_validated": "2026-06-19",
+      "status": "candidate",
+      "confirmations": 1
+    }
+  ]
+}

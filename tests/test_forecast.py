@@ -66,6 +66,13 @@ class TestWhen(unittest.TestCase):
         b = forecast.when(issues, AS_OF, CAL, teams=["alpha"], trials=500, scope_growth=True)
         self.assertGreater(b["p50"], a["p50"])
 
+    def test_arrivals_as_fast_as_finishes_means_no_date_and_says_why(self):
+        issues = stream(lambda n: 1, 100) + todo(10)
+        f = forecast.when(issues, AS_OF, CAL, teams=["alpha"], trials=300, scope_growth=True)
+        self.assertEqual((f["p50"], f["p85"]), ("", ""))
+        self.assertIn("alpha", f["no_date_reason"])
+        self.assertEqual(forecast.when(issues, AS_OF, CAL, teams=["alpha"], trials=50)["no_date_reason"], "")
+
     def test_program_finishes_when_its_last_team_does(self):
         issues = stream(lambda n: 1, 100) + stream(lambda n: 1, 100, "bravo") + todo(3) + todo(12, "bravo")
         f = forecast.when(issues, AS_OF, CAL, teams=["alpha", "bravo"], trials=100)

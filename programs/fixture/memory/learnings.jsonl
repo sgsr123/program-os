@@ -1,1 +1,2 @@
 {"_schema": "learning", "_version": "1", "_append_only": true, "_required": ["date", "category", "fact"], "_fields": {"date": "", "category": "correction|decision|preference|state-change|procedure", "fact": "", "why": "", "program": "", "status": "active|archived"}}
+{"date": "2026-06-19", "category": "state-change", "fact": "Team charlie finishes about 1.5 items per working day since week 16, down from about 3. Plan at the lower rate.", "why": "Two people moved out of the team, and Chen Li does not expect them back this quarter", "program": "fixture", "status": "active"}

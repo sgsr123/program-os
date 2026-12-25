@@ -1,1 +1,11 @@
 {"_schema": "skill-usage", "_version": "1", "_append_only": true, "_required": ["date", "skill"], "_fields": {"date": "", "skill": "", "program": "", "minutes": 0, "gate_result": "pass|fail|skipped", "notes": ""}}
+{"date": "2026-12-25T23:49:41Z", "skill": "program-onboard", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}
+{"date": "2026-12-25T23:49:41Z", "skill": "status-trueup", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}
+{"date": "2026-12-25T23:50:55Z", "skill": "forecast", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}
+{"date": "2026-12-25T23:50:55Z", "skill": "raid-review", "program": "fixture", "minutes": 0, "gate_result": "fail", "notes": ""}
+{"date": "2026-12-25T23:51:24Z", "skill": "dependency-map", "program": "fixture", "minutes": 0, "gate_result": "fail", "notes": ""}
+{"date": "2026-12-25T23:51:49Z", "skill": "meeting-debrief", "program": "fixture", "minutes": 0, "gate_result": "fail", "notes": ""}
+{"date": "2026-12-25T23:52:27Z", "skill": "steerco-prep", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}
+{"date": "2026-12-25T23:52:28Z", "skill": "premortem", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}
+{"date": "2026-12-25T23:52:50Z", "skill": "retro-to-memory", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}
+{"date": "2026-12-25T23:52:59Z", "skill": "session-boot", "program": "fixture", "minutes": 0, "gate_result": "pass", "notes": ""}

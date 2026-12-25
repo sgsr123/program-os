@@ -1,1 +1,10 @@
-{"updated": "", "last_skill": "", "program": "", "summary": "No skill has run yet.", "open_work": []}
+{
+  "updated": "2026-12-25T23:52:59Z",
+  "last_skill": "session-boot",
+  "program": "fixture",
+  "summary": "All ten skills have run on the fixture program.",
+  "open_work": [
+    "R-003, R-007 and A-005 (fixture) have no owner",
+    "Copilot tool names are unprobed; run /program-onboard step 1 there"
+  ]
+}

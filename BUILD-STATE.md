@@ -34,7 +34,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - [x] 4. Adapters and analysis scripts
 - [x] 5. Check scripts, `sync_surfaces.py`, git pre-commit hook
 - [x] 6. Claude hooks, `.vscode/tasks.json`
-- [ ] 7. The ten skills, each run on fixtures
+- [x] 7. The ten skills, each run on fixtures
 - [ ] 8. `verify_build.py` exits 0
 - [ ] 9. Two-agent parity check; live backtest
 
@@ -45,6 +45,8 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Step 4: 76 tests exit 0 on Python 3.13.5 and 3.9.6; the fixture pipeline writes a status pack; repeated runs give the same bytes.
 - Step 5: `tests.test_checks` exits 0; `install_git_hooks.py` run, so every commit from here goes through the hook.
 - Step 6: `tests.test_claude_hooks` exits 0 (10 read names pass; 10 write names, 5 commands and 16 disguised commands are blocked). Hooks load at session start, so they are live only after a restart in this folder.
+- Step 7: all ten skills ran on the fixture program; outputs in `programs/fixture/`. Three gates failed, on exactly the planted faults: `raid-review` (R-003, R-007), `dependency-map` (the three cycle items), `meeting-debrief` (A-005, no owner).
+- Defect found and fixed in step 7: a scope-growth forecast with no finish date gave a blank with no reason. It now says which team takes in work faster than it finishes it.
 
 ## Decisions made during the build
 
@@ -59,6 +61,9 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - An identical forecast is logged once, so re-running a status does not skew the calibration.
 - The `.allow-jsonl-rewrite` file opens only the Claude edit guard. The pre-commit hook has no escape
   hatch, so a deliberate migration needs a person to run `git commit --no-verify`.
+- Items that `meeting-debrief` finds by reading, and risks that `raid-review` proposes, are listed and not
+  logged until accepted. Marked lines are logged at once.
+- `session-boot` writes one short memo per snapshot, because every skill must write to `status/` or `memos/`.
 
 ## Blocked
 

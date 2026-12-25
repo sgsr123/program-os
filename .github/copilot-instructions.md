@@ -54,6 +54,16 @@ Copilot agent mode.
 
 | When I ask about | Run |
 |---|---|
+| dependencies, blockers, critical path, what are we waiting on, who is blocking whom | `/dependency-map` |
+| forecast, when will it be done, will we make the date, how much by a date, confidence in the date | `/forecast` |
+| transcript, meeting notes, debrief this meeting, what did we agree, action items | `/meeting-debrief` |
+| premortem, how could this fail, milestone kickoff, start of a release | `/premortem` |
+| onboard a program, set up a program, connect Jira or another tracker, refresh the charter | `/program-onboard` |
+| risks, RAID log, issues, what needs escalating, what are we worried about | `/raid-review` |
+| retro, lessons learned, close the milestone, score the forecasts, how good were our forecasts | `/retro-to-memory` |
+| start of a session, after a compaction, where were we, what needs my attention | `/session-boot` |
+| status, weekly update, where are we, are we on track, RAG | `/status-trueup` |
+| steerco, steering committee, pre-read, decision memo, escalate to leadership | `/steerco-prep` |
 
 ## Layout
 
