@@ -1,0 +1,226 @@
+{
+  "_doc": "One entry per system of record. owner_of = the facts this source is authoritative for. pull = the command that refreshes it, run from the repo root. tools holds exact names per agent; 'unprobed' is filled in by /program-onboard the first time it runs on that agent.",
+  "key_pattern": "[A-Z][A-Z0-9]+-\\d+",
+  "link_phrases": {
+    "_doc": "How a tracker's link wording, read from this issue's side, maps to blocking. outward = this issue blocks the other.",
+    "blocks": "outward",
+    "is blocked by": "inward",
+    "is depended on by": "outward",
+    "depends on": "inward",
+    "has dependent": "outward",
+    "is required by": "outward",
+    "requires": "inward"
+  },
+  "sources": [
+    {
+      "id": "fixture-tracker",
+      "kind": "fixture",
+      "access": "file",
+      "tool_or_endpoint": "fixtures/raw/tracker.json",
+      "tools": {
+        "claude": "file",
+        "copilot": "file"
+      },
+      "auth": null,
+      "owner_of": [
+        "issue status history",
+        "issue links"
+      ],
+      "reachable": true,
+      "sample": "fixtures/raw/tracker.json",
+      "gap": null,
+      "pull": "python3 scripts/sources/connector_normalize.py --program fixture --source fixture-tracker --quarantine-unmapped",
+      "field_map": {
+        "_doc": "Dotted paths into one raw record. history_* are read inside each history entry.",
+        "records": "issues",
+        "pulled_at": "exported_at",
+        "total": "total",
+        "key": "key",
+        "type": "fields.issuetype.name",
+        "title": "fields.summary",
+        "team": "fields.team",
+        "epic": "fields.epic",
+        "status": "fields.status.name",
+        "status_category": "",
+        "created": "fields.created",
+        "labels": "fields.labels",
+        "fix_versions": "fields.fixVersions",
+        "history": "changelog.entries",
+        "history_total": "changelog.total",
+        "history_at": "at",
+        "history_field": "field",
+        "history_field_value": "status",
+        "history_from": "from",
+        "history_to": "to",
+        "links": "fields.issuelinks",
+        "link_type_name": "type.name",
+        "link_type_inward": "type.inward",
+        "link_type_outward": "type.outward",
+        "link_inward_key": "inwardIssue.key",
+        "link_outward_key": "outwardIssue.key"
+      }
+    },
+    {
+      "id": "fixture-git",
+      "kind": "fixture",
+      "access": "file",
+      "tool_or_endpoint": "fixtures/raw/git-merges.log",
+      "tools": {
+        "claude": "file",
+        "copilot": "file"
+      },
+      "auth": null,
+      "owner_of": [
+        "merges",
+        "deploys"
+      ],
+      "reachable": true,
+      "sample": "fixtures/raw/git-merges.log",
+      "gap": null,
+      "pull": "python3 scripts/sources/ships_git.py --program fixture --log-file fixtures/raw/git-merges.log --deploys fixtures/raw/deploys.json"
+    },
+    {
+      "id": "github",
+      "kind": "github",
+      "access": "cli",
+      "tool_or_endpoint": "gh",
+      "tools": {
+        "claude": [
+          "gh"
+        ],
+        "copilot": "unprobed"
+      },
+      "auth": "held by the connector; no value in this repo",
+      "owner_of": [
+        "merges",
+        "deploys",
+        "GitHub issues"
+      ],
+      "reachable": false,
+      "sample": null,
+      "gap": "not connected (fixtures mode); the gh CLI is installed and signed in, no repository named yet"
+    },
+    {
+      "id": "todoist",
+      "kind": "task-list",
+      "access": "connector",
+      "tool_or_endpoint": "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__find-tasks",
+      "tools": {
+        "claude": [
+          "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__find-tasks",
+          "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__fetch-object",
+          "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__find-activity",
+          "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__find-projects"
+        ],
+        "copilot": "unprobed"
+      },
+      "auth": "held by the connector; no value in this repo",
+      "owner_of": [
+        "personal tasks"
+      ],
+      "reachable": false,
+      "sample": null,
+      "gap": "not connected (fixtures mode)"
+    },
+    {
+      "id": "gmail",
+      "kind": "mail",
+      "access": "connector",
+      "tool_or_endpoint": "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__search_threads",
+      "tools": {
+        "claude": [
+          "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__search_threads",
+          "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__get_thread",
+          "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__get_message"
+        ],
+        "copilot": "unprobed"
+      },
+      "auth": "held by the connector; no value in this repo",
+      "owner_of": [
+        "mail"
+      ],
+      "reachable": false,
+      "sample": null,
+      "gap": "not connected (fixtures mode)"
+    },
+    {
+      "id": "google-calendar",
+      "kind": "calendar",
+      "access": "connector",
+      "tool_or_endpoint": "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__list_events",
+      "tools": {
+        "claude": [
+          "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__list_events",
+          "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__get_event",
+          "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__search_events",
+          "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__list_calendars"
+        ],
+        "copilot": "unprobed"
+      },
+      "auth": "held by the connector; no value in this repo",
+      "owner_of": [
+        "meetings"
+      ],
+      "reachable": false,
+      "sample": null,
+      "gap": "not connected (fixtures mode)"
+    },
+    {
+      "id": "google-drive",
+      "kind": "documents",
+      "access": "connector",
+      "tool_or_endpoint": "mcp__75ee8638-5a75-4f16-b673-61995d189032__search_files",
+      "tools": {
+        "claude": [
+          "mcp__75ee8638-5a75-4f16-b673-61995d189032__search_files",
+          "mcp__75ee8638-5a75-4f16-b673-61995d189032__read_file_content",
+          "mcp__75ee8638-5a75-4f16-b673-61995d189032__get_file_metadata"
+        ],
+        "copilot": "unprobed"
+      },
+      "auth": "held by the connector; no value in this repo",
+      "owner_of": [
+        "documents"
+      ],
+      "reachable": false,
+      "sample": null,
+      "gap": "not connected (fixtures mode)"
+    },
+    {
+      "id": "claude-docs",
+      "kind": "documents",
+      "access": "connector",
+      "tool_or_endpoint": "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__read",
+      "tools": {
+        "claude": [
+          "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__read",
+          "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__query"
+        ],
+        "copilot": "unprobed"
+      },
+      "auth": "held by the connector; no value in this repo",
+      "owner_of": [
+        "Claude Docs pages"
+      ],
+      "reachable": false,
+      "sample": null,
+      "gap": "not connected (fixtures mode)"
+    }
+  ],
+  "not_found": {
+    "_doc": "Kinds of source looked for by the Phase 0 probe and not found on this agent.",
+    "claude": [
+      "Jira",
+      "Linear",
+      "Asana",
+      "Azure Boards",
+      "Aha!",
+      "Productboard",
+      "GitLab",
+      "Confluence",
+      "Notion",
+      "Slack or other chat"
+    ],
+    "copilot": "unprobed"
+  }
+}

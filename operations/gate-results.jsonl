@@ -1,0 +1,1 @@
+{"_schema": "gate-result", "_version": "1", "_append_only": true, "_required": ["date", "skill", "gate", "result"], "_fields": {"date": "", "skill": "", "program": "", "gate": "", "result": "pass|fail|warning|skipped", "findings": 0, "notes": ""}}

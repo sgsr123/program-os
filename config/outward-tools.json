@@ -1,0 +1,250 @@
+{
+  "_doc": "Used by hooks/claude/outward_guard.py. Order: deny_tools, allow_tools, first word is a read verb, any word is a write verb. judged_by says whether the tool's description was read or only its name. The copilot lists are filled in by /program-onboard on that agent.",
+  "read_verbs": [
+    "get",
+    "list",
+    "read",
+    "search",
+    "fetch",
+    "query",
+    "find",
+    "describe",
+    "lookup"
+  ],
+  "write_verbs": [
+    "create",
+    "update",
+    "edit",
+    "add",
+    "post",
+    "send",
+    "reply",
+    "forward",
+    "transition",
+    "delete",
+    "trash",
+    "comment",
+    "publish",
+    "merge",
+    "write",
+    "upload",
+    "share",
+    "move",
+    "assign"
+  ],
+  "approval_minutes": 30,
+  "allow_tools": {
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__view-attachment": "reads one attachment (description)",
+    "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__suggest_time": "reads free/busy (description)",
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__user-info": "read (name)",
+    "mcp__ccd_turn__update_plan": "local task list in the Claude app; nothing leaves the machine",
+    "mcp__terminal__read_terminal": "local read"
+  },
+  "deny_tools": {
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__apply_sensitive_message_label": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__apply_sensitive_thread_label": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__create_draft": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__create_label": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__delete_draft": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__delete_label": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__forward": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__label_message": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__label_thread": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__mark_message_spam": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__mark_thread_spam": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__reply": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__send_message": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__trash_message": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__trash_thread": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__unlabel_message": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__unlabel_thread": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__unmark_message_spam": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__unmark_thread_spam": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__untrash_message": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__untrash_thread": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__update_draft": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__update_label": {
+      "judged_by": "name"
+    },
+    "mcp__49c0ee55-c93a-44d5-8492-8e65f5cccb87__update_message_labels": {
+      "judged_by": "name"
+    },
+    "mcp__75ee8638-5a75-4f16-b673-61995d189032__copy_file": {
+      "judged_by": "name"
+    },
+    "mcp__75ee8638-5a75-4f16-b673-61995d189032__create_file": {
+      "judged_by": "name"
+    },
+    "mcp__75ee8638-5a75-4f16-b673-61995d189032__request_access": {
+      "judged_by": "name"
+    },
+    "mcp__75ee8638-5a75-4f16-b673-61995d189032__share_file": {
+      "judged_by": "name"
+    },
+    "mcp__75ee8638-5a75-4f16-b673-61995d189032__trash_file": {
+      "judged_by": "name"
+    },
+    "mcp__75ee8638-5a75-4f16-b673-61995d189032__update_file": {
+      "judged_by": "name"
+    },
+    "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__create_event": {
+      "judged_by": "name"
+    },
+    "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__delete_event": {
+      "judged_by": "name"
+    },
+    "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__respond_to_event": {
+      "judged_by": "name"
+    },
+    "mcp__7a64b7f6-7740-4e7c-9d60-5c5d8a676daa__update_event": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-comments": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-filters": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-folders": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-labels": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-projects": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-reminders": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-sections": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-tasks": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__add-template": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__complete-tasks": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__delete-object": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__import-into-project": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__manage-assignments": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__reorder-objects": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__reschedule-tasks": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__set-user-status": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__uncomplete-tasks": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-comments": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-filters": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-folders": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-labels": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-projects": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-reminders": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-sections": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-tasks": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__update-template": {
+      "judged_by": "name"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__analyze-project-health": {
+      "judged_by": "description"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__project-management": {
+      "judged_by": "description"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__project-move": {
+      "judged_by": "description"
+    },
+    "mcp__cdc4efca-8155-413a-ac90-89a46b68ead2__export-project": {
+      "judged_by": "description"
+    },
+    "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__create": {
+      "judged_by": "name"
+    },
+    "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__update": {
+      "judged_by": "name"
+    },
+    "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__batch": {
+      "judged_by": "name"
+    },
+    "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__delete": {
+      "judged_by": "name"
+    }
+  },
+  "copilot": "unprobed"
+}

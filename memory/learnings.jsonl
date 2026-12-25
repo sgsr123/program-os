@@ -1,0 +1,1 @@
+{"_schema": "learning", "_version": "1", "_append_only": true, "_required": ["date", "category", "fact"], "_fields": {"date": "", "category": "correction|decision|preference|state-change|procedure", "fact": "", "why": "", "program": "", "status": "active|archived"}}

@@ -1,0 +1,1 @@
+{"_schema": "outbox", "_version": "1", "_append_only": true, "_required": ["id", "created", "tool", "summary", "status"], "_fields": {"id": "O-NNN", "created": "", "tool": "exact tool name", "target": "issue, page, address or channel", "summary": "what will be written", "payload_hash": "", "status": "proposed|approved|executed|rejected", "approved_at": "", "executed_at": ""}}

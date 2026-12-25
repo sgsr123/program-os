@@ -1,0 +1,1 @@
+{"_schema": "feedback", "_version": "1", "_append_only": true, "_required": ["id", "date", "target", "claim", "status"], "_fields": {"id": "", "date": "", "raised_by": "", "target": "", "claim": "", "evidence": "", "proposed_change": "", "status": "open|accepted|rejected|applied"}}

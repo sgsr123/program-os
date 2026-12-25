@@ -1,0 +1,8 @@
+{
+  "_doc": "Real people go here, added by /program-onboard. A program can add its own list in programs/<slug>/stakeholders.json; scripts read both.",
+  "people": [],
+  "audiences": {
+    "director": {"cadence": "weekly, Friday", "format": "status"},
+    "steerco": {"cadence": "monthly", "format": "decision memo"}
+  }
+}

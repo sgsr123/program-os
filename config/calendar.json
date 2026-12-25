@@ -1,0 +1,8 @@
+{
+  "_doc": "working_days: 0 = Monday. holidays: YYYY-MM-DD. A working day counts as complete, for throughput, once the snapshot is taken at or after day_end_utc.",
+  "working_days": [0, 1, 2, 3, 4],
+  "holidays": [],
+  "day_end_utc": "18:00",
+  "display_timezone": "UTC",
+  "reporting": {"weekly_status": "Friday", "steering_committee": "monthly"}
+}

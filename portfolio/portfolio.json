@@ -1,0 +1,7 @@
+{
+  "programs": [
+    {"slug": "fixture", "name": "Synthetic fixture program", "priority": null, "kind": "fixture"}
+  ],
+  "shared_teams": [],
+  "shared_people": []
+}

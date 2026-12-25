@@ -1,0 +1,7 @@
+programs/*/cache/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.allow-jsonl-rewrite
+.claude/settings.local.json

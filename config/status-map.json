@@ -1,0 +1,11 @@
+{
+  "_doc": "Every workflow status name maps to todo, in_progress or done. A name that is not here is an error, never a guess. Adapters add names here only when the tracker itself supplies the category.",
+  "statuses": {
+    "Backlog": "todo",
+    "To Do": "todo",
+    "In Progress": "in_progress",
+    "In Review": "in_progress",
+    "Reopened": "in_progress",
+    "Done": "done"
+  }
+}

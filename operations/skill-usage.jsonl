@@ -1,0 +1,1 @@
+{"_schema": "skill-usage", "_version": "1", "_append_only": true, "_required": ["date", "skill"], "_fields": {"date": "", "skill": "", "program": "", "minutes": 0, "gate_result": "pass|fail|skipped", "notes": ""}}

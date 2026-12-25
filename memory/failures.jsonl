@@ -1,0 +1,1 @@
+{"_schema": "failure", "_version": "1", "_append_only": true, "_required": ["date", "what_happened", "root_cause", "prevention"], "_fields": {"date": "", "what_happened": "", "root_cause": "", "impact": "", "prevention": "", "tags": []}}

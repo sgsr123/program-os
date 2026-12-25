@@ -1,0 +1,1 @@
+{"_schema": "audit", "_version": "1", "_append_only": true, "_required": ["date", "action", "target", "reason", "by"], "_fields": {"date": "", "action": "", "target": "", "reason": "", "by": ""}}
