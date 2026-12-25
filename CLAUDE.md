@@ -19,6 +19,8 @@ only with `python3 scripts/lib/common.py append <file> '<json>'` or `>>`. Never 
 ## Routing
 
 <!-- routing:start -->
+| When I ask about | Run |
+|---|---|
 <!-- routing:end -->
 
 ## Layout

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs on every commit, whichever agent or person makes it. Install: python3 scripts/install_git_hooks.py
+unset PROGRAM_OS_ROOT
+if python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then PY="python3"
+elif py -3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then PY="py -3"
+elif python -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then PY="python"
+else echo "pre-commit: Python 3.9 or later was not found, so nothing was checked. Commit refused." >&2; exit 1
+fi
+failed=0
+$PY scripts/check_jsonl_append.py || failed=1
+$PY scripts/jsonl_check.py --staged || failed=1
+$PY scripts/check_output.py --staged || failed=1
+$PY scripts/check_secrets.py || failed=1
+$PY scripts/sync_surfaces.py --check || failed=1
+if [ "$failed" -ne 0 ]; then echo "pre-commit: commit refused. The reasons are above." >&2; fi
+exit "$failed"
