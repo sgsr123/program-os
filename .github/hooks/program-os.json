@@ -1,8 +1,8 @@
 {
   "version": 1,
   "hooks": {
-    "sessionStart": [{"type": "command", "bash": "python3 hooks/copilot/session_start.py", "timeoutSec": 15}],
-    "preToolUse": [{"type": "command", "bash": "python3 hooks/copilot/guard.py", "timeoutSec": 10}],
-    "agentStop": [{"type": "command", "bash": "python3 hooks/copilot/turn_end.py", "timeoutSec": 15}]
+    "sessionStart": [{"type": "command", "bash": "git -c 'alias.run=!sh hooks/run.sh copilot/session_start.py' run", "powershell": "git -c 'alias.run=!sh hooks/run.sh copilot/session_start.py' run", "timeoutSec": 20}],
+    "preToolUse": [{"type": "command", "bash": "git -c 'alias.run=!sh hooks/run.sh copilot/guard.py' run", "powershell": "git -c 'alias.run=!sh hooks/run.sh copilot/guard.py' run", "timeoutSec": 20}],
+    "agentStop": [{"type": "command", "bash": "git -c 'alias.run=!sh hooks/run.sh copilot/turn_end.py' run", "powershell": "git -c 'alias.run=!sh hooks/run.sh copilot/turn_end.py' run", "timeoutSec": 20}]
   }
 }

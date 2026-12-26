@@ -49,7 +49,7 @@ def move(entry_id, status):
     return common.append_jsonl(path(), dict(entry, status=status, _supersedes=now, **stamp))
 
 
-SHELL = ("Bash", "bash", "powershell")       # Claude Code's name, then Copilot's. In Copilot both guards run
+SHELL = ("Bash", "PowerShell", "bash", "powershell")       # Claude Code's names, then Copilot's. In Copilot both guards run
 
 
 def approval_for(tool, command=None, minutes=30):

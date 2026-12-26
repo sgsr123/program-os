@@ -8,7 +8,7 @@ class TestPipeline(RootCase):
     def setUp(self):
         super().setUp()
         self.run_ok("scripts/make_fixtures.py", "--out", self.root / "fixtures", "--install")
-        self.exp = json.loads((self.root / "fixtures/expected.json").read_text())
+        self.exp = json.loads((self.root / "fixtures/expected.json").read_text(encoding="utf-8"))
 
     def pack(self):
         self.run_ok("scripts/status_pack.py", "--program", "fixture")

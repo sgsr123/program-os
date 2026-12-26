@@ -12,9 +12,10 @@ walkthrough. Its examples come from the `fixture` program as of 2026-06-19.
 
 You need Python 3.9 or later and git. Nothing to install.
 
-**Windows is not ready yet.** Nothing has been run there. The approval guard may not start: the Copilot hooks have no Windows
-command, the Claude Code hooks call `python3`, which many Windows machines lack, and the Claude Code guard does not watch the
-PowerShell tool. The scripts may well run with `py -3` in place of `python3`, but that is untested too.
+**On Windows** you also need [Git for Windows](https://git-scm.com/downloads/win) and Python from python.org. Use `py -3` where
+this page says `python3`. The hooks find Python themselves, and if there is none, the approval guard refuses commands instead
+of letting them through. This is tested with PowerShell on a Mac, but **has not been run on Windows yet**.
+`.github/workflows/tests.yml` runs every check on Windows and Linux after each push.
 
 ```bash
 python3 scripts/install_git_hooks.py

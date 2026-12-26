@@ -65,7 +65,7 @@ class TestWiring(unittest.TestCase):
         self.assertEqual(sorted(self.CONFIG["hooks"]), ["agentStop", "preToolUse", "sessionStart"])
         for entries in self.CONFIG["hooks"].values():
             for e in entries:
-                self.assertTrue((REPO / re.search(r"hooks/copilot/\w+\.py", e["bash"]).group()).exists())
+                self.assertTrue((REPO / "hooks" / re.search(r"copilot/\w+\.py", e["bash"]).group()).exists())
 
 
 class TestStart(CopilotCase):

@@ -47,7 +47,7 @@ def main(event):
         command = None
         if tool in SHELLS:
             command = args["command"]
-            if not outward_guard.command_writes(command):
+            if not outward_guard.command_writes(command, tool == "powershell"):
                 return None
         elif not tool_writes(tool, cfg):
             return None

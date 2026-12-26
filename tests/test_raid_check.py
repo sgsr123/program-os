@@ -7,7 +7,7 @@ import raid_check
 
 class TestRaid(unittest.TestCase):
     def test_fixture_faults_and_nothing_else(self):
-        exp = json.loads((REPO / "fixtures/expected.json").read_text())
+        exp = json.loads((REPO / "fixtures/expected.json").read_text(encoding="utf-8"))
         r = raid_check.check(common.read_jsonl(REPO / "fixtures/raid.jsonl"), exp["as_of"])
         self.assertEqual([i["id"] for i in r["no_owner"]], exp["raid_no_owner"])
         self.assertEqual([i["id"] for i in r["past_trigger"]], exp["raid_past_trigger"])

@@ -12,7 +12,7 @@ class TestBacktest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.issues = common.read_jsonl(REPO / "fixtures/history/issues.jsonl")
-        cls.epics = json.loads((REPO / "fixtures/history/epics.json").read_text())["epics"]
+        cls.epics = json.loads((REPO / "fixtures/history/epics.json").read_text(encoding="utf-8"))["epics"]
 
     def test_replay_points_come_from_the_plan_not_the_outcome(self):
         e = {"baseline_start": "2026-01-05", "committed_finish": "2026-02-02", "actual_finish": "2026-03-30"}

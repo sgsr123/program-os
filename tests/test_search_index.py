@@ -78,6 +78,7 @@ class TestAgreesWithTheFiles(IndexCase):
         self.risk(title="Changed title", _supersedes="2026-06-02T00:00:00Z")
         self.assertEqual((self.where("quota"), len(self.where("changed"))), ([], 1))
 
+    @unittest.skipIf(os.name == "nt", "Windows keeps no time of last change apart from the one a program can set back")
     def test_a_same_size_edit_with_its_old_time_put_back_is_seen(self):
         p = self.memo("# Memo\n\nThe vendor called.\n")
         old = 1_600_000_000
@@ -221,7 +222,7 @@ class TestItLooksAfterItself(IndexCase):
 
 class TestPrivate(IndexCase):
     def test_git_never_takes_the_index(self):
-        self.assertIn(".index/", (REPO / ".gitignore").read_text().split())
+        self.assertIn(".index/", (REPO / ".gitignore").read_text(encoding="utf-8").split())
         import check_secrets
         self.assertTrue(check_secrets.is_private(".index/search.sqlite"))
 

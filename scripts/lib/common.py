@@ -100,10 +100,24 @@ def load_json(path, default=None):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def write_text(path, text):
+    """Python on Windows would write each new line as two characters, and every hash would differ."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def json_argument(text):
+    """JSON given on the command line, or in a file named as @path. PowerShell can drop the quotes inside an argument."""
+    try:
+        return json.loads(Path(text[1:]).read_text(encoding="utf-8-sig") if text.startswith("@") else text)
+    except (OSError, ValueError) as e:
+        raise CheckError("this is not JSON (%s). In PowerShell, save it to a file and pass @<file> instead" % e)
+
+
 def write_json(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_text(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
 def rel(path):
@@ -160,7 +174,7 @@ def write_jsonl(path, records, schema_name):
     for r in records:
         validate_record(r, schema_name)
     lines = [dumps(SCHEMAS[schema_name])] + [dumps(r) for r in records]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_text(path, "\n".join(lines) + "\n")
 
 
 def ensure_ledger(path, schema_name=None):
@@ -168,7 +182,7 @@ def ensure_ledger(path, schema_name=None):
     name = schema_name or FILE_SCHEMAS[path.name]
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(dumps(SCHEMAS[name]) + "\n", encoding="utf-8")
+        write_text(path, dumps(SCHEMAS[name]) + "\n")
     return name
 
 
@@ -539,14 +553,14 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("append", help="append one record to a ledger")
     a.add_argument("file")
-    a.add_argument("json")
+    a.add_argument("json", help="the record, or @<file> that holds it")
     a.add_argument("--id-prefix", help="give the record the next free id, for example R")
     s = sub.add_parser("show", help="print the last record per id, archived ones left out")
     s.add_argument("file")
     p = sub.add_parser("postflight", help="record a skill run")
     p.add_argument("--skill", required=True)
     p.add_argument("--program", required=True)
-    p.add_argument("--gates", required=True, help='{"gate": "pass"} or {"gate": {"result": "fail", "findings": 2, "notes": ""}}')
+    p.add_argument("--gates", required=True, help='{"gate": "pass"} or {"gate": {"result": "fail", "findings": 2, "notes": ""}}, or @<file>')
     p.add_argument("--summary", default="", help="where things stand; empty keeps the last one")
     p.add_argument("--minutes", type=int, default=0)
     p.add_argument("--notes", default="")
@@ -557,14 +571,14 @@ def main():
     if args.cmd == "append":
         path = Path(args.file)
         path = path if path.is_absolute() else ROOT / path
-        print(dumps(append_jsonl(path, json.loads(args.json), args.id_prefix)))
+        print(dumps(append_jsonl(path, json_argument(args.json), args.id_prefix)))
     elif args.cmd == "show":
         path = Path(args.file)
         records = read_jsonl(path if path.is_absolute() else ROOT / path)
         for r in (active(records) if records and "id" in records[0] else records):
             print(dumps(r))
     else:
-        print("gates: " + postflight(args.skill, args.program, json.loads(args.gates), args.summary,
+        print("gates: " + postflight(args.skill, args.program, json_argument(args.gates), args.summary,
                                      args.minutes, args.notes, args.open_work, args.output, args.close))
         if (ROOT / "programs" / args.program).is_dir():
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

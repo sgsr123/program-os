@@ -31,6 +31,8 @@ COPILOT_RULES = """## Working in Copilot agent mode
   change topic or stop: `python3 scripts/knowledge.py note --program <slug> --summary '<where we are>' --open-work '<item>'`.
   Before you say that something was never discussed or decided, run `python3 scripts/knowledge.py search '<words>'`.
   Entries under "Closest in meaning" may be unrelated: open one before you use it. If it searched by words only, try other words too.
+- On Windows, run scripts with `py -3` if `python3` is not found. In PowerShell, never add to a file with `>>` (it can write
+  another encoding), and pass JSON as `@<file>`, because PowerShell can drop the quotes inside an argument.
 - To remember something I tell you (S8): `python3 scripts/learn.py save --category <category> --fact '<fact>'`,
   plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this machine. Use
   `--shared` only when I say others may read it. When I answer a suggestion from the briefing, run

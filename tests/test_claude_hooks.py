@@ -151,14 +151,14 @@ class TestSessionStart(HookCase):
 
 class TestWiring(unittest.TestCase):
     def test_settings_and_tasks(self):
-        s = json.loads((REPO / ".claude/settings.json").read_text())["hooks"]
+        s = json.loads((REPO / ".claude/settings.json").read_text(encoding="utf-8"))["hooks"]
         self.assertEqual({k: len(v) for k, v in s.items()}, {"SessionStart": 1, "PreToolUse": 2, "Stop": 1})
         for group in s.values():
             for m in group:
                 for h in m["hooks"]:
-                    script = h["command"].split("/", 1)[1].rstrip('"')
-                    self.assertTrue((REPO / script).exists(), script)
-        labels = [t["label"] for t in json.loads((REPO / ".vscode/tasks.json").read_text())["tasks"]]
+                    script = h["command"].split("run.sh ")[1].split("'")[0]
+                    self.assertTrue((REPO / "hooks" / script).exists(), script)
+        labels = [t["label"] for t in json.loads((REPO / ".vscode/tasks.json").read_text(encoding="utf-8"))["tasks"]]
         self.assertEqual(labels, ["Program OS: briefing", "Program OS: verify"])
 
 

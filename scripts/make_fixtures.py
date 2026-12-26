@@ -332,17 +332,17 @@ def write(out, seed):
     tracker, merges, deploys, deps, raid, expected = build(seed)
     issues, plan = history(seed)
     (out / "raw").mkdir(parents=True, exist_ok=True)
-    (out / "raw/tracker.json").write_text(
-        '{"exported_at": %s, "total": %d, "issues": [\n%s\n]}\n' % (
+    common.write_text(
+        out / "raw/tracker.json", '{"exported_at": %s, "total": %d, "issues": [\n%s\n]}\n' % (
             json.dumps(tracker["exported_at"]), tracker["total"],
-            ",\n".join(json.dumps(i) for i in tracker["issues"])), encoding="utf-8")
-    (out / "raw/git-merges.log").write_text(
-        "".join("%s\x1f%s\x1f%s\n" % (sha, when, subject) for when, sha, subject in merges), encoding="utf-8")
-    (out / "raw/deploys.json").write_text(
-        "[\n%s\n]\n" % ",\n".join(json.dumps(r) for r in deploys), encoding="utf-8")
+            ",\n".join(json.dumps(i) for i in tracker["issues"])))
+    common.write_text(
+        out / "raw/git-merges.log", "".join("%s\x1f%s\x1f%s\n" % (sha, when, subject) for when, sha, subject in merges))
+    common.write_text(
+        out / "raw/deploys.json", "[\n%s\n]\n" % ",\n".join(json.dumps(r) for r in deploys))
     common.write_jsonl(out / "raid.jsonl", raid, "raid")
     common.write_jsonl(out / "dependencies.jsonl", deps, "dependency")
-    (out / "transcript.md").write_text(TRANSCRIPT, encoding="utf-8")
+    common.write_text(out / "transcript.md", TRANSCRIPT)
     common.write_json(out / "charter.json", charter())
     common.write_json(out / "stakeholders.json", {"people": [
         {"name": n, "role": "%s team lead" % t, "decision_rights": "team scope"} for t, n in PEOPLE.items()]

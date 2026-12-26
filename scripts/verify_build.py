@@ -32,7 +32,7 @@ P85_BAND, P50_BAND, MIN_UNSTABLE = (0.75, 0.92), (0.42, 0.65), 9
 SKILLS = ["program-onboard", "status-trueup", "forecast", "raid-review", "dependency-map", "meeting-debrief", "steerco-prep",
           "premortem", "retro-to-memory", "session-boot", "system-map"]
 PATHS = """RULES.md CLAUDE.md README.md BUILD-STATE.md .gitignore .env.example .claude/settings.json .github/copilot-instructions.md .vscode/tasks.json
-hooks/claude/session_start.py hooks/claude/guard_jsonl.py hooks/claude/outward_guard.py hooks/claude/verify_grounding.py hooks/git/pre-commit
+hooks/run.sh .github/workflows/tests.yml hooks/claude/session_start.py hooks/claude/guard_jsonl.py hooks/claude/outward_guard.py hooks/claude/verify_grounding.py hooks/git/pre-commit
 .github/hooks/program-os.json hooks/copilot/copilotlib.py hooks/copilot/session_start.py hooks/copilot/guard.py hooks/copilot/turn_end.py
 identity/operating-principles.md identity/voice.md config/sources.json config/status-map.json config/calendar.json
 config/outward-tools.json config/skills.json config/program-types.json portfolio/portfolio.json network/stakeholders.json
@@ -165,14 +165,14 @@ def test_commits():
         ledger = clone / "programs/fixture/raid.jsonl"
 
         def edit():
-            ledger.write_text(ledger.read_text(encoding="utf-8").replace("R-001", "R-901", 1), encoding="utf-8")
+            common.write_text(ledger, ledger.read_text(encoding="utf-8").replace("R-001", "R-901", 1))
 
         def append():
-            with open(ledger, "a", encoding="utf-8") as f:
+            with open(ledger, "a", encoding="utf-8", newline="\n") as f:
                 f.write(common.dumps({"id": "R-990", "type": "risk", "title": "t", "owner": "o", "raised_date": "2026-06-19", "status": "active"}) + "\n")
         attempt("an edit to an old JSONL line", edit, "an existing line was changed")
         attempt("a status file with no grounding line",
-                lambda: (clone / "programs/fixture/status/2026-06-19-team.md").write_text("# Status\n\nAudience: team\n\n## Not covered\n\n- x\n", encoding="utf-8"),
+                lambda: common.write_text((clone / "programs/fixture/status/2026-06-19-team.md"), "# Status\n\nAudience: team\n\n## Not covered\n\n- x\n"),
                 "no grounding line")
         attempt("a good append", append, None)
     return out

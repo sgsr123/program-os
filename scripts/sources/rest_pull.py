@@ -109,7 +109,7 @@ def main():
     for old in raw.glob(source["id"] + "-*.json"):      # an earlier pull today may have had more pages
         old.unlink()
     for n, page in enumerate(pages, 1):
-        (raw / ("%s-%04d.json" % (source["id"], n))).write_text(json.dumps(page, ensure_ascii=False), encoding="utf-8")
+        common.write_text((raw / ("%s-%04d.json" % (source["id"], n))), json.dumps(page, ensure_ascii=False))
     sm = normalize.StatusMap.load()
     issues, meta = connector_normalize.normalize_pages(pages, source, sm, args.quarantine_unmapped, cfg.get("link_phrases", {}), at)
     normalize.write_snapshot(args.program, issues, meta)

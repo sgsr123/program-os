@@ -61,6 +61,8 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Meaning search (`lib/embeddings.py`, `config/search.json`): embeddings from Ollama on this machine, kept in the same SQLite file and synced with it. No Qdrant: comparing every entry is fast enough. Shown as a second list, not merged into the word matches, so "no match" stays true. Questions with the right record in the top five, by word, by meaning, in either list: all 52: 34, 44, 49; the 20 held back: 14, 19, 19. "Either" shows up to ten results, so it is not a like-for-like score.
 - Speed with 30,021 simulated entries in 20 programs: about 2 s for all programs, 0.6 s for one, 0.6 s by words only (3 s, 0.8 s and 0.8 s on Python 3.9). The file is 146 MB. The model embedded about 150 entries a second (2,447 in 16 s, measured); the rest of that test used made-up vectors, so it measures speed and not accuracy.
 
+- Windows, prepared but not yet run there. Hooks start through `hooks/run.sh`, called as a git alias, because git brings its own `sh`: one command works from `sh`, Git Bash and PowerShell. With no working Python the outward guard refuses. The guard reads PowerShell commands (`tests/test_windows.py`) and watches Claude Code's PowerShell tool. Scripts write the same line endings everywhere, and JSON arguments may come from `@<file>`. Tested with PowerShell 7 on a Mac and in Copilot's own runtime on a Mac. `.github/workflows/tests.yml` runs all checks on Windows and Linux once pushed.
+
 ## Pending (step 9 and §7c)
 
 - **Live hook check.** Restart Claude Code in this folder and trust the project hooks. The briefing should appear at the start.

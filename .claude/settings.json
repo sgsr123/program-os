@@ -1,10 +1,10 @@
 {
   "hooks": {
-    "SessionStart": [{"hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/hooks/claude/session_start.py"}]}],
+    "SessionStart": [{"hooks": [{"type": "command", "command": "git -c 'alias.run=!set -f; IFS=; sh $CLAUDE_PROJECT_DIR/hooks/run.sh claude/session_start.py' run; exit $LASTEXITCODE"}]}],
     "PreToolUse": [
-      {"matcher": "Write|Edit|MultiEdit", "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/hooks/claude/guard_jsonl.py"}]},
-      {"matcher": "mcp__.*|Bash", "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/hooks/claude/outward_guard.py", "timeout": 5}]}
+      {"matcher": "Write|Edit|MultiEdit", "hooks": [{"type": "command", "command": "git -c 'alias.run=!set -f; IFS=; sh $CLAUDE_PROJECT_DIR/hooks/run.sh claude/guard_jsonl.py' run; exit $LASTEXITCODE"}]},
+      {"matcher": "mcp__.*|Bash|PowerShell", "hooks": [{"type": "command", "command": "git -c 'alias.run=!set -f; IFS=; sh $CLAUDE_PROJECT_DIR/hooks/run.sh claude/outward_guard.py' run; exit $LASTEXITCODE", "timeout": 20}]}
     ],
-    "Stop": [{"hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/hooks/claude/verify_grounding.py"}]}]
+    "Stop": [{"hooks": [{"type": "command", "command": "git -c 'alias.run=!set -f; IFS=; sh $CLAUDE_PROJECT_DIR/hooks/run.sh claude/verify_grounding.py' run; exit $LASTEXITCODE"}]}]
   }
 }

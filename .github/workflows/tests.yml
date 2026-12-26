@@ -1,0 +1,40 @@
+name: tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.9"}
+          - {os: ubuntu-latest, python: "3.13"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: git --version && python --version
+      - run: python scripts/install_git_hooks.py
+      - name: Hooks start from every shell
+        run: python -m unittest -v tests.test_hook_launch tests.test_windows
+      - name: The sample program comes out the same as on a Mac
+        if: always()
+        run: |
+          python scripts/make_fixtures.py --seed 42 --install
+          git status --short
+          git diff --exit-code
+      - name: Full build check
+        if: always()
+        run: python scripts/verify_build.py

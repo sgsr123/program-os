@@ -96,10 +96,10 @@ class TestSync(unittest.TestCase):
         for want in ("`/demo`", "/session-boot", "generated", "RULES.md"):
             self.assertIn(want, inst)
         self.assertIn("show me", (self.root / "CLAUDE.md").read_text(encoding="utf-8"))
-        prompt = (self.root / ".github/prompts/demo.prompt.md").read_text()
+        prompt = (self.root / ".github/prompts/demo.prompt.md").read_text(encoding="utf-8")
         self.assertTrue(prompt.startswith('---\nagent: agent\ndescription: "Shows \\"things\\": use it for a demo."\n---\n'))
         for s in (".claude", ".github"):
-            self.assertIn("Load and follow `skills/demo/SKILL.md` exactly", (self.root / s / "skills/demo/SKILL.md").read_text())
+            self.assertIn("Load and follow `skills/demo/SKILL.md` exactly", (self.root / s / "skills/demo/SKILL.md").read_text(encoding="utf-8"))
         (self.root / "RULES.md").write_text("changed")
         self.assertEqual(self.sync("--check").returncode, 1)
 
@@ -111,7 +111,7 @@ class TestSync(unittest.TestCase):
         self.assertFalse((self.root / ".github/prompts/demo.prompt.md").exists())
 
     def test_frontmatter(self):
-        meta, body = sync_surfaces.parse_skill((self.root / "skills/demo/SKILL.md").read_text())
+        meta, body = sync_surfaces.parse_skill((self.root / "skills/demo/SKILL.md").read_text(encoding="utf-8"))
         self.assertEqual((meta["quality_gates"], meta["name"], body.strip()), (["a", "b"], "demo", "Body"))
         with self.assertRaises(common.CheckError):
             sync_surfaces.parse_skill("no frontmatter")
@@ -145,7 +145,7 @@ class TestAppendOnly(unittest.TestCase):
         self.assertEqual(self.check().returncode, 0)
 
     def test_edit_delete_and_rename_fail(self):
-        self.log.write_text(self.log.read_text().replace('"f"', '"changed"'))
+        self.log.write_text(self.log.read_text(encoding="utf-8").replace('"f"', '"changed"'))
         r = self.check()
         self.assertEqual(r.returncode, 1)
         self.assertIn("memory/learnings.jsonl", r.stderr)

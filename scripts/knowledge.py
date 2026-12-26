@@ -76,8 +76,8 @@ class Bundle:
         stem = path.relative_to(self.root).with_suffix("").as_posix().replace("/", "-")
         note = self.root / "notes" / ("%s-edited-%s.md" % (stem, hashlib.sha256(text.encode("utf-8")).hexdigest()[:6]))
         note.parent.mkdir(parents=True, exist_ok=True)
-        note.write_text("---\ntype: \"Note\"\ntitle: %s\ndescription: %s\n---\n%s" % (
-            json.dumps("Your edit of " + stem), json.dumps("Your version of a generated page, kept on " + self.now[:10]), split(text)[1]), encoding="utf-8")
+        common.write_text(note, "---\ntype: \"Note\"\ntitle: %s\ndescription: %s\n---\n%s" % (
+            json.dumps("Your edit of " + stem), json.dumps("Your version of a generated page, kept on " + self.now[:10]), split(text)[1]))
         self.kept.append(note.relative_to(self.root).as_posix())
 
     def put(self, name, fields, body):
@@ -110,7 +110,7 @@ class Bundle:
 
     def save(self, path, text):
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        common.write_text(path, text)
         self.written += 1
 
 

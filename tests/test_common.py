@@ -74,7 +74,7 @@ class TestJsonl(RootCase):
 
     def test_append_repairs_a_missing_final_newline(self):
         p = self.root / "memory" / "learnings.jsonl"
-        p.write_text(p.read_text().rstrip("\n"))
+        p.write_text(p.read_text(encoding="utf-8").rstrip("\n"))
         common.append_jsonl(p, {"date": "d", "category": "decision", "fact": "f"})
         self.assertEqual(len(common.read_jsonl(p)), 1)
 

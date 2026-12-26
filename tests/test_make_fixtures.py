@@ -15,9 +15,9 @@ class TestFixtures(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name)
         mf.write(cls.out, 42)
-        cls.exp = json.loads((cls.out / "expected.json").read_text())
-        cls.raw = json.loads((cls.out / "raw/tracker.json").read_text())["issues"]
-        cls.epics = json.loads((cls.out / "history/epics.json").read_text())["epics"]
+        cls.exp = json.loads((cls.out / "expected.json").read_text(encoding="utf-8"))
+        cls.raw = json.loads((cls.out / "raw/tracker.json").read_text(encoding="utf-8"))["issues"]
+        cls.epics = json.loads((cls.out / "history/epics.json").read_text(encoding="utf-8"))["epics"]
         cls.hist = common.read_jsonl(cls.out / "history/issues.jsonl")
 
     @classmethod

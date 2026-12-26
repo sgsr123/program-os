@@ -48,7 +48,7 @@ class TestConnector(RootCase):
         self.assertFalse(list((self.root / "programs/fixture").glob("cache/*/issues.jsonl")))
 
     def test_quarantine_leaves_the_issue_out_and_lists_it(self):
-        exp = json.loads((REPO / "fixtures/expected.json").read_text())
+        exp = json.loads((REPO / "fixtures/expected.json").read_text(encoding="utf-8"))
         r = self.normalize("--quarantine-unmapped")
         self.assertEqual(r.returncode, 0, r.stderr)
         d = self.root / "programs/fixture/cache/2026-06-19"
@@ -165,7 +165,7 @@ class TestShips(RootCase):
         first = p.read_bytes()
         self.run_ok(*args)
         self.assertEqual(p.read_bytes(), first)
-        exp = json.loads((REPO / "fixtures/expected.json").read_text())
+        exp = json.loads((REPO / "fixtures/expected.json").read_text(encoding="utf-8"))
         ships = common.read_jsonl(p)
         merged = {s["ref"] for s in ships if s["kind"] == "merge"}
         deployed = {s["ref"] for s in ships if s["kind"] == "deploy"}

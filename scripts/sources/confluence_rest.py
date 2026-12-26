@@ -121,7 +121,7 @@ def save(client, ids, folder):
         p = read(client, pid)
         path = Path(folder) / ("confluence-%s.md" % re.sub(r"\W", "", p["id"]))
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("# %s\n\nSource: %s (version %s, %s)\n\n%s" % (p["title"], p["url"], p["version"], p["at"], p["text"]), encoding="utf-8")
+        common.write_text(path, "# %s\n\nSource: %s (version %s, %s)\n\n%s" % (p["title"], p["url"], p["version"], p["at"], p["text"]))
         out.append(path)
     return out
 
