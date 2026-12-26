@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program OS explained</title>
+<meta name="claude:search" content="An interactive explainer of Program OS, a file-based system that turns tracker history, code merges and deploys into evidence-backed program status, forecasts with odds and a risk log. Step through small animations with Previous, Next and Play buttons to see how done is checked, how a Monte Carlo forecast works and how outward writes wait for approval. Includes getting started, a weekly routine, what-if questions and a glossary, like an onboarding walkthrough or user guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff4d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html{scroll-padding-top:24px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:6px solid var(--ink)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--red)}
+.lede{font-size:clamp(18px,2vw,21px);max-width:60ch}
+.note{color:var(--grey);font-size:14px}
+.top{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-top:1px solid var(--line);white-space:nowrap;font-size:15px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;padding-block:10px}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--red)}
+.two{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.two{grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:start}}
+
+/* stepper */
+.step{border:1px solid var(--line);background:var(--bg);outline:none}
+.step:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.stage{padding:clamp(14px,2vw,22px);min-height:200px}
+.cap{margin:0;padding:14px clamp(14px,2vw,22px);border-top:1px solid var(--line);background:var(--soft);min-height:4.4em;max-width:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px clamp(14px,2vw,22px);border-top:1px solid var(--line)}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.play{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.cnt{margin-left:auto;color:var(--grey);font-size:14px;font-variant-numeric:tabular-nums}
+.hl{outline:3px solid var(--red);outline-offset:3px;transition:outline-color .3s}
+.ghost{opacity:.22}
+.q{color:var(--grey)}
+.chip{display:inline-block;padding:2px 10px;font-weight:700;border:2px solid var(--ink)}
+.chip.ok{background:var(--ink);color:var(--bg)}
+.chip.bad{background:var(--red);border-color:var(--red);color:#fff}
+.bad{color:var(--red);font-weight:700}
+@media(prefers-reduced-motion:reduce){.hl{transition:none}}
+
+/* stage parts */
+.dod{padding:10px 12px;border:2px dashed var(--ink);margin-bottom:14px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{border-top:4px solid var(--ink);padding-top:8px}
+.card h4{margin:0 0 6px;font-size:20px;font-stretch:112%}
+dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--grey)}dd{margin:0}
+.tally{margin-top:16px}
+.bar{display:flex;height:22px;background:var(--soft)}
+.bar span{display:block;height:100%;min-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:15px}
+.legend b{font-size:20px;font-stretch:112%}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,8em) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row.off{opacity:.3}
+.who{font-size:13px;font-weight:700;padding:1px 6px;border:1.5px solid var(--ink);justify-self:start}
+.who.ai{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.row .who{justify-self:start}}
+.gl{padding:14px;background:var(--soft);font:14px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.gl span{padding:2px 3px}
+.gl span.on{background:var(--ink);color:var(--bg)}
+.expl{margin-top:14px;padding:12px 14px;border-left:6px solid var(--red);min-height:4em}
+.bag,.draws{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.bag i,.draws i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border:2px solid var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.draws i{display:inline-flex;align-items:baseline;gap:6px;height:auto;min-height:34px;padding:4px 10px}
+.draws i small{font-weight:400;font-size:13px;color:var(--grey);white-space:nowrap}
+.hist{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:2px solid var(--ink);margin-top:10px;position:relative}
+.hist div{flex:1;background:var(--grey);position:relative}
+.hist div.m50,.hist div.m85{background:var(--ink)}
+.hist div.mp{background:var(--red)}
+.days{display:flex;gap:2px;font-size:13px;color:var(--grey)}
+.days span{flex:1;text-align:center}
+.marks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;min-height:1.6em}
+.lab{font-size:14px;color:var(--grey)}
+.win{margin:10px 0}
+.win .bar{height:30px}
+.win .bar span{background:var(--ink)}
+.win .bar span.slow{background:var(--red)}
+.big{font-size:clamp(30px,4vw,44px);font-weight:800;font-stretch:112%;line-height:1}
+.lanes{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.lanes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.msg{padding:8px 12px;margin-bottom:8px;border:1.5px solid var(--line)}
+.msg b{display:block;font-size:13px;color:var(--grey)}
+.led code{display:block;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.guard{margin-top:12px;padding:10px 12px;border:2px solid var(--ink)}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.col h4{margin:0 0 6px;font-size:16px;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.col code{display:block;margin:4px 0;font-size:13px}
+.gate{margin-top:14px;padding:10px 12px;border:2px solid var(--ink)}
+
+/* lower sections */
+.week{display:grid;gap:0}
+.wk{display:grid;grid-template-columns:minmax(0,11em) minmax(0,12em) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.wk code{font-weight:700;font-size:15px}
+@media(max-width:700px){.wk{grid-template-columns:minmax(0,1fr);gap:2px}}
+ol.steps{padding-left:1.4em}
+ol.steps li{margin-bottom:10px}
+.figs{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:18px 0}
+.figs div{border-top:4px solid var(--ink);padding-top:8px}
+.band-bar{position:relative;height:24px;background:var(--soft);margin:6px 0 2px}
+.band-bar .rng{position:absolute;top:0;bottom:0;background:light-dark(#cfcfcf,#3a3a3a)}
+.band-bar .val{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--red)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--grey)}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{margin:.6em 0 0}
+.gloss{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 18px}
+.gloss dt{color:var(--ink);font-weight:700}
+@media(max-width:600px){.gloss{grid-template-columns:minmax(0,1fr)}.gloss dd{margin-bottom:10px}}
+ul.paths{padding-left:1.2em}
+ul.paths li{margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<header class="band" style="border-top-color:var(--red)">
+<div class="wrap top">
+ <div>
+  <h1>Program OS explained</h1>
+  <p class="lede">Program OS reads the raw records of delivery work, lets scripts do every sum, and only then lets the AI write. So every status line it gives you can be checked against the record.</p>
+  <p>It runs inside Claude Code or GitHub Copilot agent mode, on plain files in a git repository. This page builds it up one idea at a time. Each picture is a small animation: press <b>Next</b> or <b>Play</b>, or use the arrow keys.</p>
+  <p class="note">The examples come from the made-up sample program that a test build generates (seed 42). They are not a real program.</p>
+ </div>
+ <div>
+  <div class="step" id="sA" tabindex="0" aria-label="Animation: how Program OS decides whether an issue is done">
+   <div class="stage"></div>
+   <p class="cap" aria-live="polite"></p>
+   <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+  </div>
+ </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#pipeline">Scripts count, the AI writes</a>
+ <a href="#line">The 📎 line</a>
+ <a href="#forecast">Forecasts with odds</a>
+ <a href="#outbox">Your yes</a>
+ <a href="#agents">Two agents</a>
+ <a href="#week">Your week</a>
+ <a href="#start">Getting started</a>
+ <a href="#proof">Proof it works</a>
+ <a href="#whatif">What if</a>
+ <a href="#words">Words</a>
+ <a href="#files">Where it lives</a>
+</nav>
+
+<section class="band" id="pipeline">
+<div class="wrap two">
+ <div>
+  <h2>Scripts work out every number; the AI only writes the words</h2>
+  <p>The check you just watched is one script. A status report runs several of them over the same snapshot. Each writes its numbers into one file, the status pack. The AI writes the report from that file and adds no numbers of its own.</p>
+  <p>That split matters. A model can get a sum wrong and sound sure of it. A script either gives the same answer every time, or its test fails.</p>
+ </div>
+ <div class="step" id="sB" tabindex="0" aria-label="Animation: the status pipeline">
+  <div class="stage"></div>
+  <p class="cap" aria-live="polite"></p>
+  <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="line">
+<div class="wrap two">
+ <div>
+  <h2>Every answer starts with a line that says what it rests on</h2>
+  <p>Any answer about status, dates, risks or forecasts opens with the grounding line, marked 📎. It tells you where the facts came from, when they were read and what was left out, before you read a word of the report.</p>
+  <p>If a report has no 📎 line, don't trust it. In Claude Code a hook blocks the reply. On both agents, the commit is refused.</p>
+ </div>
+ <div class="step" id="sC" tabindex="0" aria-label="Animation: reading the grounding line">
+  <div class="stage"></div>
+  <p class="cap" aria-live="polite"></p>
+  <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="forecast">
+<div class="wrap">
+ <div class="two">
+  <div>
+   <h2>A forecast is a range with odds, not one date</h2>
+   <p>"When will it be done?" has no single answer, because a team doesn't finish the same number of items every day. Program OS replays the team's own past days thousands of times and counts how often each finish date comes up. This is a Monte Carlo forecast.</p>
+   <p>The toy version uses 3 items and 10 past days, so you can follow every draw.</p>
+  </div>
+  <div class="step" id="sD" tabindex="0" aria-label="Animation: a Monte Carlo forecast">
+   <div class="stage"></div>
+   <p class="cap" aria-live="polite"></p>
+   <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+  </div>
+ </div>
+
+ <h3>The real forecast for the sample program</h3>
+ <p>The same method, run on the last 60 working days of each team, with 60 items left across three teams:</p>
+ <div class="figs">
+  <div><span class="big">30 Sep</span><br>P50: half the trials finish by this date</div>
+  <div><span class="big">10 Oct</span><br>P85: the date to commit to</div>
+  <div><span class="big">17 Oct</span><br>P95: almost all trials are done</div>
+  <div><span class="big" style="color:var(--red)">0.03%</span><br>of trials finish by the promised 8 Sep</div>
+ </div>
+ <p>So the director's status leads with a decision: move the date to 10 October, or cut scope. Every forecast is logged and scored when its date passes, so you learn how good the forecasts are.</p>
+
+ <div class="two" style="margin-top:clamp(24px,4vw,48px)">
+  <div>
+   <h3 style="margin-top:0">Then a check: is the past still a fair guide?</h3>
+   <p>A forecast built on past speed is only as good as the past is like the future. If a team has just lost two people, its old days lie. So every forecast compares the team's recent speed with its earlier speed and marks itself <b>stable</b> or <b>unstable</b>.</p>
+  </div>
+  <div class="step" id="sE" tabindex="0" aria-label="Animation: the stability check">
+   <div class="stage"></div>
+   <p class="cap" aria-live="polite"></p>
+   <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="outbox">
+<div class="wrap two">
+ <div>
+  <h2>Nothing leaves your machine without your yes</h2>
+  <p>Program OS does local work without asking: it writes its files, runs scripts and commits to its own branch. Anything other people would see waits for you. That covers a tracker comment, a wiki page, an email, a chat message and a git push.</p>
+  <p>Every such write goes through the <b>outbox</b>, a log file. The agent proposes, you approve, and only then does the call go through.</p>
+ </div>
+ <div class="step" id="sF" tabindex="0" aria-label="Animation: the outbox approval flow">
+  <div class="stage"></div>
+  <p class="cap" aria-live="polite"></p>
+  <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="agents">
+<div class="wrap two">
+ <div>
+  <h2>One set of files works in Claude Code and in Copilot</h2>
+  <p>Claude Code and Copilot agent mode read different files. Program OS writes its rules and skills once. A script then generates each agent's own copy of them.</p>
+  <p>Copilot has no hooks Program OS can rely on. So the checks that matter run in the git pre-commit hook, which runs no matter which agent, or person, makes the commit.</p>
+ </div>
+ <div class="step" id="sG" tabindex="0" aria-label="Animation: one source, two agents">
+  <div class="stage"></div>
+  <p class="cap" aria-live="polite"></p>
+  <div class="ctl"><button class="prev">Previous</button><button class="play">Play</button><button class="next">Next</button><span class="cnt"></span></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="week">
+<div class="wrap">
+ <h2>Your week: ten commands, each at its moment</h2>
+ <p>Type the command, or just ask in plain words ("where are we on the payments program?"). The agent routes it to the right skill. In Copilot, the commands appear when you type <code>/</code> in agent mode.</p>
+ <div class="week">
+  <div class="wk"><span>Start of every chat</span><code>/session-boot</code><span>A short briefing: overdue actions, risks past their trigger, forecasts due for scoring, stale charters, and writes waiting for your yes. Claude Code runs it for you; in Copilot, type it.</span></div>
+  <div class="wk"><span>Once per program</span><code>/program-onboard</code><span>A short interview that writes the charter: the goal, the tracker query that defines scope, your definition of done, the baseline date.</span></div>
+  <div class="wk"><span>After a meeting</span><code>/meeting-debrief</code><span>Decisions, actions with an owner and a due date, and risks, each with the quote that created it. An action with no owner is flagged.</span></div>
+  <div class="wk"><span>Weekly, before you report</span><code>/status-trueup</code><span>Status for one audience. The decision comes first, then the 📎 line, the evidence and a Not covered list.</span></div>
+  <div class="wk"><span>When someone asks "when?"</span><code>/forecast</code><span>P50, P85 and P95 dates, with the stability check and what would move them.</span></div>
+  <div class="wk"><span>Weekly</span><code>/raid-review</code><span>Risks with no owner, no trigger or no due date. It also proposes new risks from what the flow shows, such as old work in progress or a slowing team.</span></div>
+  <div class="wk"><span>Weekly, or when blocked</span><code>/dependency-map</code><span>The critical path, any dependency cycles, and each cross-team ask with its need-by date.</span></div>
+  <div class="wk"><span>Start of a milestone</span><code>/premortem</code><span>"It is three months later and this failed. Why?" Each answer becomes a risk with a trigger to watch.</span></div>
+  <div class="wk"><span>Before a steering committee</span><code>/steerco-prep</code><span>One decision memo: the ask, the options (always including doing nothing), the trade-offs, the forecast and a recommendation.</span></div>
+  <div class="wk"><span>When a milestone closes</span><code>/retro-to-memory</code><span>Lessons and failures into memory, and the milestone's forecasts scored against what really happened.</span></div>
+ </div>
+ <p class="note">When you correct it or make a decision, it saves that in the same turn and tells you in one line (<code>✓ saved (correction) → …</code>). A new chat then starts from it.</p>
+</div>
+</section>
+
+<section class="band" id="start">
+<div class="wrap two">
+ <div>
+  <h2>Getting started takes one paste and one reply</h2>
+  <p>You need Python 3.9 or later and git. You don't install any packages: every script uses only Python's standard library.</p>
+  <p>The test builds took about 40 minutes in Claude Code on sample data.</p>
+ </div>
+ <ol class="steps">
+  <li><b>Make an empty folder</b> and open it in Claude Code, or in VS Code with Copilot chat set to agent mode.</li>
+  <li><b>Paste the whole build prompt</b> (<code>program-os-build-prompt.md</code>) as your first message.</li>
+  <li><b>Answer its eight questions in one reply.</b> It checks your machine first, then asks about your role, programs, definition of done, reporting day, working days, past releases and time zone. Reply <code>defaults</code> to build on sample data first. This is called <b>fixtures mode</b>, and it is the safest way to start.</li>
+  <li><b>Let it work.</b> It commits each step to the <code>build/program-os</code> branch and records progress in <code>BUILD-STATE.md</code>. If the chat stops or gets summarised, say <code>continue</code>, and it picks up where it left off. Copilot pauses after a set number of requests; say <code>Continue</code>.</li>
+  <li><b>It is built only when the check passes.</b> Run <code>python3 scripts/verify_build.py</code> yourself. It must print 10 PASS lines and exit 0.</li>
+  <li><b>Claude Code only:</b> approve the project's hooks when asked, then restart the session so they load.</li>
+  <li><b>Connect your real program</b> with <code>/program-onboard</code>, then run <code>/status-trueup</code>.</li>
+ </ol>
+</div>
+<div class="wrap">
+ <p class="note">You can also use it without any AI. Every file is plain JSON, JSONL or Markdown, and every script runs on its own: <code>python3 scripts/&lt;name&gt;.py --help</code>. The README lists each script with an example.</p>
+</div>
+</section>
+
+<section class="band" id="proof">
+<div class="wrap">
+ <h2>You know it's built right because it finds faults planted on purpose</h2>
+ <p>Fixtures mode builds a fake program with known faults in it, and writes the answers down. The build passes only if Program OS finds every one and marks nothing done that isn't:</p>
+ <ul>
+  <li>4 watermelons: issues marked Done that never merged or never deployed;</li>
+  <li>a dependency cycle of 3 issues, and a cross-team blocker that will finish after the date it is needed by;</li>
+  <li>2 risks with no owner, 1 of them past its trigger date;</li>
+  <li>1 status name that isn't in the map, and 6 meeting actions, 1 with no owner;</li>
+  <li>a team whose speed halves at week 16, and 12 closed epics to test the forecasts on.</li>
+ </ul>
+ <p>Forecasts are tested by replaying them. For each closed epic, it forecasts as of 25%, 50% and 75% of the planned time, using only what was known on that day, then checks whether the real finish fell inside the range. The second test build's results:</p>
+ <div class="figs">
+  <div><span class="big">10 of 10</span><br>build checks passed</div>
+  <div><span class="big">349</span><br>replay points, pooled over 10 seeds</div>
+  <div><span class="big">10 of 10</span><br>seeds flagged the planted slowdown</div>
+ </div>
+ <div class="two">
+  <div>
+   <b>P85 hit rate: 82.2%</b> (pass band 75–92%)
+   <div class="band-bar"><div class="rng" style="left:75%;width:17%"></div><div class="val" style="left:82.2%"></div></div>
+   <div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+  </div>
+  <div>
+   <b>P50 hit rate: 53.0%</b> (pass band 42–65%)
+   <div class="band-bar"><div class="rng" style="left:42%;width:23%"></div><div class="val" style="left:53%"></div></div>
+   <div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+  </div>
+ </div>
+ <h3>Not proven yet</h3>
+ <ul>
+  <li><b>Copilot.</b> The parity check has not been run. It runs <code>/session-boot</code> and <code>/status-trueup</code> in both agents on the sample data and expects the same numbers in both.</li>
+  <li><b>Real data.</b> Three checks are still to come: forecasts replayed on at least 10 of your closed releases; status for a milestone whose outcome you know, which must agree with your verdict on at least 90% of issues; and four weeks run alongside your current status, compared blind.</li>
+ </ul>
+ <p>One build landing inside the bands is a good sign, not a calibration.</p>
+</div>
+</section>
+
+<section class="band" id="whatif">
+<div class="wrap">
+ <h2>Test yourself: what happens if…</h2>
+ <p>Predict the answer, then open it.</p>
+ <details><summary>FIX-552 gets its prod deploy tomorrow. What changes in the next status?</summary><p>The next pull finds the deploy record, so FIX-552 counts as done: 425 done and 3 claimed. Nobody has to touch the tracker; the evidence settles it.</p></details>
+ <details><summary>Team charlie gets back to full speed for a month.</summary><p>Its last 30 working days move closer to the 60 before them. Once the ratio is 1.5 or less, the forecast is no longer marked unstable, and the dates move earlier.</p></details>
+ <details><summary>You ask it to post the status to the tracker, then leave without answering.</summary><p>Nothing is sent. The outbox entry stays <code>proposed</code>, and in Claude Code the guard blocks the call. Your next briefing lists it as waiting for your yes.</p></details>
+ <details><summary>The charter was last reviewed 20 days ago.</summary><p>It is stale (the limit is 14 days). <code>/status-trueup</code> stops and offers three choices: confirm it is still right, refresh it now, or override. An override is logged, and every heading of the report is marked <code>⚠️ CONTEXT UNVERIFIED</code>.</p></details>
+ <details><summary>In Copilot, the agent edits an old line in the risk log.</summary><p>Copilot has no hook to stop the edit, but the git pre-commit hook refuses the commit: old lines must stay exactly as they were. The fix is to add a new line with the same id; the newest line for an id is the one that counts.</p></details>
+ <details><summary>Someone asks it to confirm "nothing is blocked".</summary><p>It won't just agree. A "there is nothing" claim has to name every place it searched, when, under which names, and how many items had full history. Otherwise it says the claim is unproven.</p></details>
+</div>
+</section>
+
+<section class="band" id="words">
+<div class="wrap">
+ <h2>Words used here</h2>
+ <dl class="gloss">
+  <dt>Definition of done</dt><dd>The evidence that makes an item done, set in the charter. For example: merged, and deployed to prod.</dd>
+  <dt>Claimed</dt><dd>Done in the tracker, with no evidence. It counts as open.</dd>
+  <dt>Watermelon</dt><dd>Green outside, red inside: an item, or a whole program, reported as fine while the evidence says otherwise.</dd>
+  <dt>Snapshot</dt><dd>One dated pull of the tracker and git, saved under <code>cache/&lt;date&gt;/</code>. Every number in a report comes from one snapshot.</dd>
+  <dt>Status pack</dt><dd>The file of every number, denominator and gap for one report, written by scripts. The AI writes prose from it.</dd>
+  <dt>Denominator</dt><dd>"Out of how many". 485 of 488 issues had full history is honest; "all issues" is not.</dd>
+  <dt>Not covered</dt><dd>The list, at the end of every report, of what the report did not look at.</dd>
+  <dt>Throughput</dt><dd>Items finished per working day.</dd>
+  <dt>Cycle time</dt><dd>Working days from the first start of an item to its last finish, counting reopens.</dd>
+  <dt>Aging work in progress</dt><dd>Items in progress for longer than the usual (P85) cycle time. A sign they are stuck.</dd>
+  <dt>Monte Carlo forecast</dt><dd>Replay random past days thousands of times and count how often each finish date comes up.</dd>
+  <dt>P50, P85, P95</dt><dd>The dates by which 50, 85 and 95 of every 100 trials finished.</dd>
+  <dt>Stable, unstable</dt><dd>Whether recent speed matches earlier speed closely enough (within 1.5 times) for the past to guide the forecast.</dd>
+  <dt>Backtest</dt><dd>Forecasting closed work as of past dates, using only data from before those dates, then checking against what really happened.</dd>
+  <dt>RAID</dt><dd>The log of risks, assumptions, issues and dependencies. Every item needs an owner, a trigger and a due date.</dd>
+  <dt>Critical path</dt><dd>The longest chain of open items that block each other. It sets the earliest possible finish.</dd>
+  <dt>Charter</dt><dd>One program's goal, scope query, definition of done, baseline and audiences.</dd>
+  <dt>Outbox</dt><dd>The log every outward write goes through: proposed, approved, executed.</dd>
+  <dt>Append-only</dt><dd>Log files only grow. A change is a new line with the same id; the newest one counts.</dd>
+  <dt>Fixtures mode</dt><dd>Building and testing on a generated sample program with planted faults, before any live source is connected.</dd>
+ </dl>
+</div>
+</section>
+
+<section class="band" id="files">
+<div class="wrap">
+ <h2>Where each piece lives in a built Program OS</h2>
+ <ul class="paths">
+  <li><code>RULES.md</code>: the nine rules both agents follow.</li>
+  <li><code>programs/&lt;slug&gt;/charter.json</code>: the program's definition of done, scope and baseline.</li>
+  <li><code>scripts/evidence_check.py</code>: done, claimed, shipped but open, and the watermelon flags.</li>
+  <li><code>scripts/status_pack.py</code>: runs the scripts and writes <code>status-pack.json</code>.</li>
+  <li><code>scripts/forecast.py</code>, <code>scripts/backtest.py</code>, <code>scripts/forecast_score.py</code>: forecasting, replaying and scoring.</li>
+  <li><code>scripts/check_output.py</code>: requires the 📎 line, the audience and the Not covered list.</li>
+  <li><code>scripts/outbox.py</code> and <code>operations/outbox.jsonl</code>: the approval flow for outward writes.</li>
+  <li><code>scripts/sync_surfaces.py</code>: generates each agent's files from <code>RULES.md</code> and <code>skills/</code>.</li>
+  <li><code>hooks/git/pre-commit</code>: the checks that hold on both agents.</li>
+  <li><code>fixtures/expected.json</code> and <code>scripts/verify_build.py</code>: the planted answers, and the check that the build finds them.</li>
+ </ul>
+ <p class="note">The build prompt that creates all of this is <code>program-os-build-prompt.md</code>. Paste it into either agent.</p>
+</div>
+</section>
+
+<script>
+{
+function stepper(id, init, frames, render){
+  const root=document.getElementById(id);
+  const states=[init];
+  for(let i=1;i<frames.length;i++){const k=frames[i][0];states.push(Object.assign({},states[i-1],{[k]:frames[i][1]}));}
+  const stage=root.querySelector('.stage'),cap=root.querySelector('.cap'),cnt=root.querySelector('.cnt');
+  const prev=root.querySelector('.prev'),next=root.querySelector('.next'),play=root.querySelector('.play');
+  let i=0,timer=null;
+  const show=()=>{
+    stage.innerHTML=render(states[i]);
+    const k=frames[i][0];
+    if(k)stage.querySelectorAll('[data-k="'+k+'"]').forEach(e=>e.classList.add('hl'));
+    cap.textContent=frames[i][frames[i].length-1];
+    cnt.textContent='Step '+(i+1)+' of '+frames.length;
+    prev.disabled=i===0;next.disabled=i===frames.length-1;
+  };
+  const stop=()=>{clearInterval(timer);timer=null;play.textContent='Play';};
+  const go=d=>{const j=i+d;if(j>=0&&j<frames.length){i=j;show();}};
+  prev.addEventListener('click',()=>{stop();go(-1);});
+  next.addEventListener('click',()=>{stop();go(1);});
+  play.addEventListener('click',()=>{
+    if(timer){stop();return;}
+    if(i===frames.length-1){i=0;show();}
+    play.textContent='Pause';
+    timer=setInterval(()=>{if(i<frames.length-1)go(1);else stop();},2600);
+  });
+  root.addEventListener('keydown',e=>{
+    if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+    if(e.key==='ArrowRight'){stop();go(1);e.preventDefault();}
+    if(e.key==='ArrowLeft'){stop();go(-1);e.preventDefault();}
+  });
+  show();
+}
+const wait='<span class="q">not checked yet</span>';
+
+/* A: done is earned */
+stepper('sA',
+ {dod:false,a_merge:'',a_deploy:'',a_verdict:'',b_merge:'',b_deploy:'',b_verdict:'',tally:false},
+ [
+  [null,null,'The tracker says both of these sample issues are Done, but Program OS does not take that at face value.'],
+  ['dod',true,'It reads the bar for done from the program\'s charter (merged, and deployed to prod), not from the tracker field.'],
+  ['a_merge','✓ 3 Mar 2025, 13:59 UTC, commit feb12c2','FIX-316: git shows a merge that carries its key, on 3 March 2025.'],
+  ['a_deploy','✓ 3 Mar 2025, 15:30 UTC, DEP-prod-305','FIX-316: a prod deploy record exists for the same commit, 91 minutes later.'],
+  ['a_verdict','<span class="chip ok">done</span>','Both pieces of evidence exist, so FIX-316 counts as done.'],
+  ['b_merge','<span class="bad">none found</span>','FIX-385: no merge carries its key, in any branch name, title or commit message.'],
+  ['b_deploy','<span class="bad">none found</span>','FIX-385: no prod deploy record either.'],
+  ['b_verdict','<span class="chip bad">claimed</span>','So FIX-385 is "claimed" and counts as open: Done in the tracker but not in fact, what people call a watermelon (green outside, red inside).'],
+  ['tally',true,'The same check over the whole program: 424 done, 4 claimed, 2 shipped but still open in the tracker, 58 open, and 1 left out for an unmapped status: 489 issues in all.']
+ ],
+ st=>{
+  const card=(key,p)=>`<div class="card"><h4>${key}</h4><dl>
+   <dt>Tracker status</dt><dd>Done</dd>
+   <dt>Merged</dt><dd data-k="${p}_merge">${st[p+'_merge']||wait}</dd>
+   <dt>In prod</dt><dd data-k="${p}_deploy">${st[p+'_deploy']||wait}</dd>
+   <dt>Program OS says</dt><dd data-k="${p}_verdict">${st[p+'_verdict']||'<span class="q">?</span>'}</dd></dl></div>`;
+  const T=[['done',424,'var(--ink)'],['claimed',4,'var(--red)'],['shipped, still open',2,'var(--grey)'],['open',58,'light-dark(#cfcfcf,#3a3a3a)'],['left out',1,'var(--line)']];
+  const tally=`<div class="tally ${st.tally?'':'ghost'}" data-k="tally">
+   <div class="bar">${T.map(t=>`<span style="width:${(t[1]/489*100).toFixed(2)}%;background:${t[2]}"></span>`).join('')}</div>
+   <div class="legend">${T.map(t=>`<span><b${t[0]==='claimed'?' class="bad"':''}>${st.tally?t[1]:'·'}</b> ${t[0]}</span>`).join('')}</div></div>`;
+  return `<div class="dod ${st.dod?'':'ghost'}" data-k="dod">Definition of done, from the charter: <b>merged</b> and <b>deployed to prod</b></div>
+   <div class="cards">${card('FIX-316','a')}${card('FIX-385','b')}</div>${tally}`;
+ });
+
+/* B: the pipeline */
+const B=[
+ ['script','Pull','804 issues pulled (489 in this program\'s scope), plus merges and deploys from git. Saved as the 18 Aug 2025 snapshot.'],
+ ['script','Map statuses','Each status name maps to to do, in progress or done. "Ready for QA Signoff" is not in the map, so FIX-779 is set aside and listed as not covered.'],
+ ['script','Check evidence','424 done with evidence, 4 claimed.'],
+ ['script','Measure flow','Usual (P85) cycle time: 6 working days. All 12 items in progress are older than that.'],
+ ['script','Forecast','P50 30 Sep, P85 10 Oct, P95 17 Oct 2025.'],
+ ['script','Status pack','All of the above, with denominators and the not-covered list, in one file: status-pack.json.'],
+ ['AI','Write','The status skill writes the director\'s report from that file, decision first. It adds no numbers.'],
+ ['script','Check output','The 📎 line, the audience and a Not covered section are present. Saved as status/2025-08-18-director.md.']
+];
+const Bc=['Eight steps make the director\'s report for 18 August 2025; watch which ones a script does and which one the AI does.',
+ 'A script pulls the raw records from the systems that own them, and saves them with the date.',
+ 'A script maps each workflow status name, and never guesses an unknown one: that issue is set aside and reported.',
+ 'The evidence check you saw above runs over all 488 issues.',
+ 'A script measures flow, and finds twelve items sitting in progress longer than usual, a sign they are stuck.',
+ 'A script runs the forecast, which the next section explains.',
+ 'Every number goes into one file, the only place the report may take numbers from.',
+ 'Only now does the AI write, in the style set for this audience.',
+ 'A script checks the report before it is saved, so a report that fails is fixed before you see it.'];
+stepper('sB', Object.fromEntries(B.map((_,i)=>['s'+i,false])),
+ [[null,null,Bc[0]]].concat(B.map((_,i)=>['s'+i,true,Bc[i+1]])),
+ st=>`<div class="rows">${B.map((b,i)=>`<div class="row ${st['s'+i]?'':'off'}" data-k="s${i}"><span class="who ${b[0]==='AI'?'ai':''}">${b[0]}</span><b>${b[1]}</b><span>${st['s'+i]?b[2]:'<span class="q">waiting</span>'}</span></div>`).join('')}</div>`);
+
+/* C: the grounding line */
+const C=[
+ ['📎 Program: fixture (fresh)','Which program, and whether its charter was reviewed in the last 14 days (if "stale", the report stops and asks you to check the charter first).'],
+ ['Tracker: ✅ 2025-08-18T00:00:00Z (485/488 issues)','When the tracker was read, and out of how many: 485 of the 488 issues in scope have full history, so 3 may show short cycle times.'],
+ ['Code/deploy: ✅','Merges and deploys were read; "⚠️ not read" would mean every "done" rests on the tracker alone.'],
+ ['Forecast: F-002','The forecast record behind every date, kept in forecasts.jsonl and scored when its dates pass.'],
+ ['Memory: 0 entries','How many past lessons for this program were checked (the sample program has none yet).'],
+ ['Not covered: 1 issue with an unmapped status; 3 issues with capped history; acceptance not checked; 5 merges with no issue key; 6 sources not connected','What this report did not look at, which you should read before you trust a "no risks" or an "all done".']
+];
+stepper('sC',{seg:-1},
+ [[null,null,'Step through the sample report\'s 📎 line one part at a time.']].concat(C.map((c,i)=>['seg',i,c[1]])),
+ st=>`<div class="gl">${C.map((c,i)=>`<span class="${st.seg===i?'on':''}" ${st.seg===i?'data-k="seg"':''}>${c[0]}</span>`).join(' | ')}</div>`);
+
+/* D: Monte Carlo toy */
+const H=[716,1176,1416,1405,1250,1062,777,629,436,318,253,178,120,70,57,43,23,24,15,8,24]; /* days 2..21, then 22+ */
+const Hmax=1416;
+stepper('sD',{t1:[],tr:[],hist:false,p50:false,p85:false,prom:false},
+ [
+  [null,null,'A toy team has 3 items left, and its last 10 working days finished 0, 1, 0, 0, 1, 2, 0, 1, 0, 0 items (about half an item a day).'],
+  ['t1',[1],'Trial 1, day 1: a past day picked at random finished 1 item, so 2 are left.'],
+  ['t1',[1,0],'Day 2: the pick is a 0, so 2 are still left.'],
+  ['t1',[1,0,2],'Day 3: the pick is a 2, so nothing is left and trial 1 finishes on day 3.'],
+  ['tr',[6],'Trial 2 starts again from 3 items with different random picks, and finishes on day 6.'],
+  ['tr',[6,9],'Trial 3 finishes on day 9: same team, same work, and the finish moves only because days vary.'],
+  ['hist',true,'Run 10,000 trials and count how many finished on each day, to see the spread of likely finish days.'],
+  ['p50',true,'P50 is day 6: half the trials had finished by then, so as a promise it is a coin toss.'],
+  ['p85',true,'P85 is day 10, the date to commit to: 85 of every 100 trials had finished by then.'],
+  ['prom',true,'Someone promised day 4, but only 33 of every 100 trials finish by then: about 1-in-3 odds.']
+ ],
+ st=>{
+  let left=3;
+  const chips=st.t1.map(v=>{left-=v;return `<i>${v}<small>${Math.max(left,0)} left</small></i>`;}).join('');
+  const done=st.t1.length===3;
+  const bars=H.map((n,j)=>{const d=j+2;const c=(st.prom&&d===4)?'mp':(st.p85&&d===10)?'m85':(st.p50&&d===6)?'m50':'';
+   const k=(st.prom&&d===4)?'prom':(st.p85&&d===10)?'p85':(st.p50&&d===6)?'p50':'hist';
+   return `<div class="${c}" data-k="${k}" style="height:${(n/Hmax*100).toFixed(1)}%" title="day ${d===22?'22+':d}: ${n} trials"></div>`;}).join('');
+  const days=H.map((_,j)=>{const d=j+2;return `<span>${d%2===0?(d===22?'22+':d):''}</span>`;}).join('');
+  return `<div class="lab">Past days to pick from</div><div class="bag">${[0,1,0,0,1,2,0,1,0,0].map(v=>`<i>${v}</i>`).join('')}</div>
+   <div data-k="t1"><div class="lab">Trial 1, one pick per day</div><div class="draws">${chips||'<span class="q">no picks yet</span>'}${done?'<b style="align-self:center">finished on day 3</b>':''}</div></div>
+   <div class="lab" data-k="tr">${st.tr.length?st.tr.map((d,j)=>`Trial ${j+2}: finished on day ${d}`).join(' · '):'Trials 2 and 3: not run yet'}</div>
+   <div class="${st.hist?'':'ghost'}"><div class="hist">${bars}</div><div class="days">${days}</div><div class="lab" style="text-align:center">finish day (10,000 trials)</div></div>
+   <div class="marks">
+    <span data-k="p50" class="${st.p50?'':'ghost'}"><b>P50</b> day 6</span>
+    <span data-k="p85" class="${st.p85?'':'ghost'}"><b>P85</b> day 10</span>
+    <span data-k="prom" class="${st.prom?'':'ghost'}"><b class="bad">Promised</b> day 4: 33%</span>
+   </div>`;
+ });
+
+/* E: stability */
+stepper('sE',{prior:false,last:false,ratio:false,verdict:false},
+ [
+  [null,null,'Two windows of sample team charlie\'s history are compared, as of 18 August 2025.'],
+  ['prior',true,'The 60 working days before the last 30: charlie finished 2.67 items a day.'],
+  ['last',true,'The last 30 working days: 1.20 items a day.'],
+  ['ratio',true,'2.67 divided by 1.20 is 2.22: the faster window is more than twice the slower one.'],
+  ['verdict',true,'Above the 1.5 limit, so the forecast is marked unstable and says why: the check caught the halving of charlie\'s speed planted at week 16.']
+ ],
+ st=>`<div class="win" data-k="prior"><div class="lab">Earlier: the 60 working days before</div>
+   <div class="bar"><span style="width:${st.prior?(2.67/3*100).toFixed(1):0}%"></span></div><b>${st.prior?'2.67 items a day':'·'}</b></div>
+  <div class="win" data-k="last"><div class="lab">Recent: the last 30 working days</div>
+   <div class="bar"><span class="slow" style="width:${st.last?(1.2/3*100).toFixed(1):0}%"></span></div><b>${st.last?'1.20 items a day':'·'}</b></div>
+  <div class="figs" style="margin:10px 0 0">
+   <div data-k="ratio" class="${st.ratio?'':'ghost'}"><span class="big">2.22</span><br>ratio (limit 1.5)</div>
+   <div data-k="verdict" class="${st.verdict?'':'ghost'}"><span class="big ${st.verdict?'bad':''}">unstable</span><br>the forecast says so, and why</div>
+  </div>`);
+
+/* F: outbox */
+stepper('sF',{ask:false,l1:false,show:false,yes:false,l2:false,call:false,l3:false},
+ [
+  [null,null,'You want this week\'s status posted on the tracker: watch the chat on the left and the outbox log on the right.'],
+  ['ask',true,'You ask for the post.'],
+  ['l1',true,'The agent writes a proposal to the outbox, and nothing has been sent.'],
+  ['show',true,'It shows you exactly what will be posted, and where, and asks once.'],
+  ['yes',true,'You say yes.'],
+  ['l2',true,'The approval is added as a new line, and the first line is never edited.'],
+  ['call',true,'The guard finds an approved, unused entry for this tool from the last 30 minutes, so the agent\'s call to the tracker goes through.'],
+  ['l3',true,'The call is recorded as executed, so your next briefing will not list it as waiting.']
+ ],
+ st=>`<div class="lanes">
+   <div><div class="lab">Chat</div>
+    <div class="msg ${st.ask?'':'ghost'}" data-k="ask"><b>You</b>Post this week's status on epic FIX-EA.</div>
+    <div class="msg ${st.show?'':'ghost'}" data-k="show"><b>Agent</b>This will add a comment to FIX-EA: "Status 18 Aug: 424 of 488 done with evidence; P85 10 Oct…". Post it?</div>
+    <div class="msg ${st.yes?'':'ghost'}" data-k="yes"><b>You</b>Yes.</div>
+   </div>
+   <div class="led"><div class="lab">operations/outbox.jsonl</div>
+    <code class="${st.l1?'':'ghost'}" data-k="l1">{"id":"O-001","tool":"tracker add-comment","target":"FIX-EA","status":"proposed"}</code>
+    <code class="${st.l2?'':'ghost'}" data-k="l2">{"id":"O-001","status":"approved"}</code>
+    <code class="${st.l3?'':'ghost'}" data-k="l3">{"id":"O-001","status":"executed"}</code>
+    <div class="guard ${st.call?'':'ghost'}" data-k="call"><b>Guard:</b> approved entry found, under 30 minutes old: allowed.</div>
+   </div></div>
+   <p class="note" style="margin-bottom:0">The tool name is an example: Program OS records the real names it finds on your agent.</p>`);
+
+/* G: two agents */
+stepper('sG',{sync:false,claude:false,copilot:false,commit:false,drift:false},
+ [
+  [null,null,'The rules and each skill are written once, in the shared files on the left.'],
+  ['sync',true,'A script, sync_surfaces.py, runs and reads the shared files.'],
+  ['claude',true,'It writes what Claude Code reads: CLAUDE.md, which loads RULES.md, and a small wrapper for each skill.'],
+  ['copilot',true,'It writes what Copilot reads: the instructions file with RULES.md copied in full, a wrapper for each skill, and a prompt file that gives you the /status-trueup command.'],
+  ['commit',true,'Whichever agent commits, the git pre-commit hook runs the same checks: old log lines unchanged, the 📎 line present, no secrets, generated files in step.'],
+  ['drift',true,'Someone edits a generated file by hand, and the hook refuses the commit until the shared file is edited and the script run again.']
+ ],
+ st=>`<div class="lab" data-k="sync" style="margin-bottom:10px">${st.sync?'<b>scripts/sync_surfaces.py</b> has run':'<span class="q">sync_surfaces.py has not run yet</span>'}</div>
+  <div class="cols">
+   <div class="col"><h4>Shared source</h4><code>RULES.md</code><code>skills/status-trueup/SKILL.md</code></div>
+   <div class="col ${st.claude?'':'ghost'}" data-k="claude"><h4>Claude Code reads</h4><code>CLAUDE.md</code><code>.claude/skills/status-trueup/SKILL.md</code></div>
+   <div class="col ${st.copilot?'':'ghost'}" data-k="copilot"><h4>Copilot reads</h4><code>.github/copilot-instructions.md</code><code>.github/skills/status-trueup/SKILL.md</code><code>.github/prompts/status-trueup.prompt.md</code></div>
+  </div>
+  <div class="gate ${st.commit?'':'ghost'}" data-k="commit"><b>git pre-commit hook</b>, on every commit: append-only logs · 📎 line · no secrets · generated files in step</div>
+  <div class="gate ${st.drift?'':'ghost'}" data-k="drift" style="border-color:var(--red)"><b class="bad">Commit refused:</b> generated files are out of date. Run sync_surfaces.py.</div>`);
+}
+</script>
+</body>
+</html>

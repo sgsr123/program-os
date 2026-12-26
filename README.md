@@ -5,6 +5,9 @@ the rest finish, what could go wrong, and what needs deciding. It is plain files
 the numbers. An AI agent (Claude Code, or GitHub Copilot agent mode in VS Code) reads the numbers and writes the
 prose. Without either agent, every file is still readable and every script still runs.
 
+New here? Open [docs/program-os-explained.html](docs/program-os-explained.html) in a browser for an animated
+walkthrough. Its example numbers and issue keys come from a different test build, so they do not match `fixtures/`.
+
 ## Set up
 
 You need Python 3.9 or later and git. Nothing to install. On Windows, use `py -3` where this page says `python3`.
