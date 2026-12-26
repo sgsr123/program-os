@@ -88,6 +88,10 @@ Copilot agent mode.
 - At the start of a chat, and when the history has been summarised, run `/session-boot`.
 - Append to a `.jsonl` file only with `python3 scripts/lib/common.py append <file> '<json>'` or `>>`.
   Never change an old line. The git pre-commit hook refuses the commit if one changed.
+- To remember something I tell you (S8): `python3 scripts/learn.py save --category <category> --fact '<fact>'`,
+  plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this machine. Use
+  `--shared` only when I say others may read it. When I answer a suggestion from the briefing, run
+  `python3 scripts/learn.py answer <id> <accept|reject|snooze>`. Never answer for me.
 - Every skill's post-flight step runs `python3 scripts/check_output.py <file>` on the file it wrote.
   Fix what fails before you report.
 - "§6" in the rules means the outbox flow, for anything that other people would see:

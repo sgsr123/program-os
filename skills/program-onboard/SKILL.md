@@ -9,6 +9,7 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill program-onboard --program <slug>`. Apply it
 - `config/sources.json`, `config/status-map.json`, `config/calendar.json`, `config/outward-tools.json`
 - `network/stakeholders.json`, and `programs/<slug>/charter.json` if it exists
 - `fixtures/charter.json` as the shape of a finished charter
@@ -72,5 +73,7 @@ table with gaps; the baseline; `## Not covered`.
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill program-onboard --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill program-onboard --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

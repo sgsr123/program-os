@@ -9,6 +9,7 @@ triggers: [dependencies, blockers, critical path, what are we waiting on, who is
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill dependency-map --program <slug>`. Apply it
 - `programs/<slug>/dependencies.jsonl`, `programs/<slug>/charter.json`
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json`
 
@@ -43,5 +44,7 @@ cycles; critical path; a table of cross-team asks (from, to, need by, P85 finish
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill dependency-map --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill dependency-map --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

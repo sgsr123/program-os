@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("PROGRAM_OS_ROOT") or Path(__file__).resolve().parents[2])
 UTC = dt.timezone.utc
+PRIVATE = ROOT / "memory" / "private"      # what is learned about one person; git ignores it
 CATEGORIES = ("todo", "in_progress", "done")
 
 # The schemas as specified. Fields that a script or skill needed later are in EXTRA_FIELDS.
@@ -38,7 +39,12 @@ SCHEMA_LINES = r'''
 {"_schema": "feedback", "_version": "1", "_append_only": true, "_required": ["id","date","target","claim","status"], "_fields": {"id": "", "date": "", "raised_by": "", "target": "", "claim": "", "evidence": "", "proposed_change": "", "status": "open|accepted|rejected|applied"}}
 {"_schema": "audit", "_version": "1", "_append_only": true, "_required": ["date","action","target","reason","by"], "_fields": {"date": "", "action": "", "target": "", "reason": "", "by": ""}}
 '''
+ADDED_SCHEMA_LINES = r'''
+{"_schema": "choice", "_version": "1", "_append_only": true, "_required": ["date","kind","item","answer"], "_fields": {"date": "", "program": "", "kind": "risk", "item": "the kind of proposal", "answer": "accepted|rejected"}}
+{"_schema": "suggestion", "_version": "1", "_append_only": true, "_required": ["id","date","key","answer"], "_fields": {"id": "S-xxxxxx, from the key", "date": "", "key": "the pattern", "text": "", "answer": "accept|reject|snooze", "until": "end of a snooze"}}
+'''
 EXTRA_FIELDS = {
+    "learning": {"id": "L-NNN, so that it can be forgotten", "skill": "empty = every skill", "audience": "empty = every audience"},
     "issue": {"previous_keys": "keys the issue had before it was moved"},
     "dependency": {"owner": "person who owns getting the blocker finished"},
     "forecast": {
@@ -54,7 +60,9 @@ EXTRA_FIELDS = {
 
 def _build_schemas():
     out = {}
-    for line in SCHEMA_LINES.strip().splitlines():
+    for line in (SCHEMA_LINES + ADDED_SCHEMA_LINES).split("\n"):
+        if not line:
+            continue
         s = json.loads(line)
         s["_fields"].update(EXTRA_FIELDS.get(s["_schema"], {}))
         out[s["_schema"]] = s
@@ -70,6 +78,7 @@ FILE_SCHEMAS = {
     "issues.jsonl": "issue", "gate-results.jsonl": "gate-result", "skill-usage.jsonl": "skill-usage",
     "outbox.jsonl": "outbox", "learnings.jsonl": "learning", "failures.jsonl": "failure",
     "feedback.jsonl": "feedback", "audit-log.jsonl": "audit",
+    "choices.jsonl": "choice", "suggestions.jsonl": "suggestion",
 }
 
 
@@ -462,8 +471,16 @@ def print_json(data):
 
 # ---------- command line ----------
 
-def postflight(skill, program, gates, summary, minutes=0, notes="", open_work=()):
-    """One gate-results line per gate, one skill-usage line, and the session state."""
+def postflight(skill, program, gates, summary, minutes=0, notes="", open_work=(), outputs=()):
+    """One gate-results line per gate, one skill-usage line, and the session state. Keeps a private copy of each
+    output as it was written, so that learn.py can see what the person changes later."""
+    for out in outputs:
+        out = Path(out) if Path(out).is_absolute() else ROOT / out
+        if not out.is_file():
+            raise CheckError("--output %s does not exist" % rel(out))
+        copy = PRIVATE / "drafts" / skill / out.resolve().relative_to(ROOT.resolve())
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_bytes(out.read_bytes())
     now = fmt_utc(utc_now())
     ops = ROOT / "operations"
     for gate, value in gates.items():
@@ -499,6 +516,7 @@ def main():
     p.add_argument("--minutes", type=int, default=0)
     p.add_argument("--notes", default="")
     p.add_argument("--open-work", action="append", default=[])
+    p.add_argument("--output", action="append", default=[], help="the file the skill wrote; repeat for more")
     args = ap.parse_args()
     if args.cmd == "append":
         path = Path(args.file)
@@ -511,7 +529,7 @@ def main():
             print(dumps(r))
     else:
         print("gates: " + postflight(args.skill, args.program, json.loads(args.gates), args.summary,
-                                     args.minutes, args.notes, args.open_work))
+                                     args.minutes, args.notes, args.open_work, args.output))
 
 
 if __name__ == "__main__":

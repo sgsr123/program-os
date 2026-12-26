@@ -76,6 +76,18 @@ Git ignores `.env`, and the commit check refuses it and any value inside it. A k
 `/steerco-prep`, `/premortem`, `/retro-to-memory`, `/session-boot`. Each is one file, `skills/<name>/SKILL.md`. You
 can also just ask: "are we on track?" routes to `/status-trueup`.
 
+## How it learns from you
+
+- **It remembers.** Say "directors don't want issue keys" and it saves that. Every skill reads what applies before it writes.
+- **It notices.** It compares each report as written with the version you kept, and looks at the risks you turn down, the
+  checks that keep failing and the skills you run together. Three cases in the last five make a pattern.
+- **It suggests.** The briefing shows up to three suggestions with their evidence. Accept, reject or snooze each one.
+  A rejected one does not come back.
+
+Accepting saves a preference, which `python3 scripts/learn.py forget L-001` undoes. It never changes a rule, a check, a
+skill or a number, and it never suggests dropping the decision or the "Not covered" list. What it learns stays in
+`memory/private/`, which git ignores, so back that folder up yourself. Save with `--shared` to commit a lesson instead.
+
 ## The scripts
 
 Every script takes `--help`, prints JSON or plain text, and exits non-zero when a check fails.
@@ -111,6 +123,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 
 | Script | What it does | Example |
 |---|---|---|
+| `learn.py` | Remembers what you say, notices what you repeat, suggests what to change | `python3 scripts/learn.py suggest` |
 | `briefing.py` | What needs attention now, in under 40 lines | `python3 scripts/briefing.py` |
 | `freshness_check.py` | Charters that nobody has reviewed lately | `python3 scripts/freshness_check.py` |
 | `outbox.py` | The approval queue for anything other people would see | `python3 scripts/outbox.py list` |

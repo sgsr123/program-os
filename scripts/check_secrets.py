@@ -44,6 +44,10 @@ def is_env_file(path):
     return (name == ".env" or name.startswith(".env.")) and name != ".env.example"
 
 
+def is_private(path):
+    return Path(path).as_posix().startswith("memory/private/")
+
+
 def env_values():
     p = common.ROOT / ".env"
     if not p.exists():
@@ -63,7 +67,7 @@ def main():
         files = [(p, common.staged_bytes(p)) for p in common.staged_files()]
     values, bad = env_values(), []
     for path, data in files:
-        if is_env_file(path):
+        if is_env_file(path) or is_private(path):
             bad.append("%s: this file must never be committed" % path)
         if b"\0" not in data:
             bad += ["%s:%d: %s" % (path, n, kind) for n, kind in findings(data.decode("utf-8", "replace"), values)]

@@ -9,6 +9,7 @@ triggers: [transcript, meeting notes, debrief this meeting, what did we agree, a
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill meeting-debrief --program <slug>`. Apply it
 - The transcript or notes file. For a Confluence page, `scripts/sources/confluence_rest.py` saves it as text
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json`
 - The open records in `programs/<slug>/actions.jsonl`, `decisions.jsonl` and `raid.jsonl`
@@ -45,5 +46,7 @@ answer still needed; decisions; actions with owner and due date; risks; found by
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill meeting-debrief --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill meeting-debrief --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

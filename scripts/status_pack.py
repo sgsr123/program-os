@@ -99,7 +99,7 @@ def build(snap, cal):
     ev.pop("done_keys")
     today = snap.pulled_at.date().isoformat()
     actions = [a for a in common.active(snap.ledger("actions")) if a.get("status", "open") == "open"]
-    memory = sum(1 for p in (common.ROOT / "memory/learnings.jsonl", snap.program / "memory/learnings.jsonl")
+    memory = sum(1 for p in (common.PRIVATE / "learnings.jsonl", common.ROOT / "memory/learnings.jsonl", snap.program / "memory/learnings.jsonl")
                  for r in common.read_jsonl(p) if r.get("status") != "archived" and r.get("program") in ("", None, snap.slug))
     pack = {
         "program": snap.slug, "as_of": common.fmt_utc(snap.pulled_at), "input_hash": snap.hash,

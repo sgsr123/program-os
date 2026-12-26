@@ -9,6 +9,7 @@ triggers: [forecast, when will it be done, will we make the date, how much by a 
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill forecast --program <slug> --audience <audience>`. Apply it
 - `programs/<slug>/charter.json` (`baseline`), `programs/<slug>/forecasts.jsonl`
 - `identity/voice.md`
 
@@ -44,5 +45,7 @@ and input hash; what would move it; the backtest with its n; `## Not covered`.
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill forecast --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill forecast --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

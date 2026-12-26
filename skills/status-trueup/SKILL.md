@@ -9,6 +9,7 @@ triggers: [status, weekly update, where are we, are we on track, RAG]
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill status-trueup --program <slug> --audience <audience>`. Apply it
 - `programs/<slug>/charter.json`, the latest file in `programs/<slug>/status/`
 - `identity/voice.md` (the row for this audience)
 - After step 3: `programs/<slug>/cache/<date>/status-pack.json`. No other data source.
@@ -64,6 +65,8 @@ RAG: <green|amber|red> (<the reason, in one line>)
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill status-trueup --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill status-trueup --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.
 4. In chat, start with the grounding line, then give the path and three lines at most.

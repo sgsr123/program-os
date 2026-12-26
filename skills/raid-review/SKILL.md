@@ -9,6 +9,7 @@ triggers: [risks, RAID log, issues, what needs escalating, what are we worried a
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill raid-review --program <slug>`. Apply it
 - `programs/<slug>/raid.jsonl` through `python3 scripts/lib/common.py show programs/<slug>/raid.jsonl`
 - `programs/<slug>/cache/<date>/status-pack.json` (run `python3 scripts/status_pack.py --program <slug>` if it is missing)
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json`
@@ -25,6 +26,9 @@ triggers: [risks, RAID log, issues, what needs escalating, what are we worried a
 4. Write each proposal with a title, a trigger someone could observe, a trigger date, a due date and
    a proposed owner from the stakeholder files. Do not log a proposal until I accept it. Then append
    it: `python3 scripts/lib/common.py append programs/<slug>/raid.jsonl '<json>' --id-prefix R`.
+   When I accept or turn one down, record it: `python3 scripts/learn.py choice --program <slug> --kind risk
+   --item '<item>' --answer <accepted|rejected>`, where the item is one of: aging work, unstable team, late
+   blocker, cycle, claimed done, other.
 5. To change an item, append a full record with the same `id`, the new `updated` time and
    `"_supersedes": "<UTC now>"`.
 6. "No risks" is a claim about the world. If you say it, name everywhere you looked (S3).
@@ -44,5 +48,7 @@ proposed risks with the evidence for each; median lead time with its n; `## Not 
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill raid-review --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill raid-review --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import common  # noqa: E402
 import forecast_score  # noqa: E402
 import freshness_check  # noqa: E402
+import learn  # noqa: E402
 import outbox  # noqa: E402
 import raid_check  # noqa: E402
 
@@ -63,6 +64,10 @@ def build():
     if waiting:
         head.append("- %d outbox items wait for approval" % len(waiting))
         head += some(waiting, lambda e: "%s %s: %s" % (e["id"], e["target"], e["summary"]))
+    ideas = learn.suggestions()
+    if ideas:
+        head.append("- %d suggestions from how you work: accept, reject or snooze each" % len(ideas))
+        head += ["  - %s %s" % (n["id"], n["text"]) for n in ideas[:SHOW]]
     slugs = common.programs()
     if not slugs:
         return head + ["No programs yet. Run /program-onboard."]

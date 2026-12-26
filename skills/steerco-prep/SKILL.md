@@ -9,6 +9,7 @@ triggers: [steerco, steering committee, pre-read, decision memo, escalate to lea
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill steerco-prep --program <slug>`. Apply it
 - `programs/<slug>/charter.json`, `decisions.jsonl`, the latest file in `programs/<slug>/status/`
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json` (who may decide this)
 - `identity/voice.md`, the steerco row
@@ -46,5 +47,7 @@ triggers: [steerco, steering committee, pre-read, decision memo, escalate to lea
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill steerco-prep --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill steerco-prep --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

@@ -16,6 +16,11 @@ After a context compaction, run `/session-boot` before anything else.
 `outbox.py approve <id>` → make the call → `outbox.py executed <id>`. Append to a `.jsonl` file
 only with `python3 scripts/lib/common.py append <file> '<json>'` or `>>`. Never change an old line.
 
+To remember something I tell you (S8), at any time: `python3 scripts/learn.py save --category <category>
+--fact '<fact>'`, plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this
+machine. Use `--shared` only when I say others may read it. When I answer a suggestion from the briefing,
+run `python3 scripts/learn.py answer <id> <accept|reject|snooze>`. Never answer for me.
+
 ## Routing
 
 <!-- routing:start -->

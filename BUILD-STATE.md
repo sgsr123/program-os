@@ -50,6 +50,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Step 8: `python3 scripts/verify_build.py` exits 0 on Python 3.13.5 and 3.9.6. Pooled backtest over 345 points: P85 84.3%, P50 59.7%; regime change found on 10 of 10 seeds. A copy with three planted defects failed 4 of 10 checks. A fresh clone gave the same `status-pack.json` bytes.
 - After step 9: added API-key connections (`confluence_rest.py`, `rest_pull.py`, `check_connections.py`, `.env.example`). The Jira Data Center and Confluence Data Center adapters have read Atlassian's public sites without a key. No signed-in call, no Cloud site and no MCP tracker has been tried yet.
 - Added `helix_alm.py` for Helix ALM (Perforce ALM), written from the published 2026.2 API schema and tested only against a fake. It has never read a real server.
+- Added `learn.py`: remember, notice and suggest, kept in `memory/private/` (ignored by git). Self-changes to skills and forecast calibration are left out on purpose. Its patterns have been tested only on simulated use.
 
 ## Pending (step 9 and §7c)
 

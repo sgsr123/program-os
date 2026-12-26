@@ -9,8 +9,9 @@ triggers: [retro, lessons learned, close the milestone, score the forecasts, how
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill retro-to-memory --program <slug>`. Apply it
 - `programs/<slug>/forecasts.jsonl`, `raid.jsonl`, `decisions.jsonl`, and the milestone's status files
-- `memory/learnings.jsonl`, `memory/failures.jsonl`, `memory/heuristics.json`
+- `memory/failures.jsonl`, `memory/heuristics.json`
 
 ## Steps
 
@@ -20,7 +21,8 @@ triggers: [retro, lessons learned, close the milestone, score the forecasts, how
    we logged them (`raid_check.py`, `lead_time_days`); issues that no risk had named.
 4. Append to `failures.jsonl`: `date, what_happened, root_cause, impact, prevention, tags`. A prevention
    changes a check, a gate or a habit. "Be more careful" is not a prevention.
-5. Append to `learnings.jsonl` what a fresh session would need: `date, category, fact, why, program, status`.
+5. Save what a fresh session would need: `python3 scripts/learn.py save --category <category> --fact '<fact>'
+   --why '<why>' --program <slug>`. It stays on this machine; add `--shared` only if I say others may read it.
 6. Add heuristic candidates to `heuristics.json`:
    `{rule, context, enforcement, last_validated, status: "candidate", confirmations: 1}`. If this case
    confirms an existing one, add 1 to its `confirmations`. At 3, ask me whether to make it `active`. Never
@@ -28,7 +30,8 @@ triggers: [retro, lessons learned, close the milestone, score the forecasts, how
 7. If the harness itself was wrong (a stale charter, a rule that misfired), append a claim to
    `operations/feedback.jsonl` with `status: open`. Do not change the target.
 
-For the fixture program, write memory to `programs/fixture/memory/`, never to `memory/`.
+For the fixture program, append failures and learnings to `programs/fixture/memory/` with `common.py append`,
+never to `memory/`.
 
 ## Gates
 
@@ -45,5 +48,7 @@ make; forecast scores with n; what surprised us; preventions; heuristic candidat
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill retro-to-memory --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill retro-to-memory --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.

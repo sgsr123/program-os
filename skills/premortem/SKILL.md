@@ -9,6 +9,7 @@ triggers: [premortem, how could this fail, milestone kickoff, start of a release
 
 ## Context to load
 
+- What I have told you before: `python3 scripts/learn.py recall --skill premortem --program <slug>`. Apply it
 - `programs/<slug>/charter.json`, and the active records in `raid.jsonl`
 - `memory/failures.jsonl`, `programs/<slug>/memory/failures.jsonl` if it exists, `memory/heuristics.json`
 - `programs/<slug>/cache/<date>/status-pack.json` (run `python3 scripts/status_pack.py --program <slug>` if it is missing)
@@ -41,5 +42,7 @@ take; the causes with trigger, date and owner; causes already covered; `## Not c
 ## Post-flight
 
 1. `python3 scripts/check_output.py <output file>`. Fix what fails.
-2. `python3 scripts/lib/common.py postflight --skill premortem --program <slug> --gates '<json>' --summary '<one line>'`
-3. Save any correction, decision or preference that a fresh session would need (S8).
+2. `python3 scripts/lib/common.py postflight --skill premortem --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`
+3. Save any correction, decision or preference that a fresh session would need (S8):
+   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`
+   when it applies only there.
