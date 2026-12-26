@@ -6,7 +6,7 @@ the numbers. An AI agent (Claude Code, or GitHub Copilot agent mode in VS Code) 
 prose. Without either agent, every file is still readable and every script still runs.
 
 New here? Open [docs/program-os-explained.html](docs/program-os-explained.html) in a browser for an animated
-walkthrough. Its example numbers and issue keys come from a different test build, so they do not match `fixtures/`.
+walkthrough. Its examples come from the `fixture` program as of 2026-06-19.
 
 ## Set up
 
