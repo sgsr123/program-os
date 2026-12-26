@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import common  # noqa: E402
+import embeddings  # noqa: E402
 import program_types  # noqa: E402
 import search_index  # noqa: E402
 from search_index import one_line, split, words  # noqa: E402
@@ -343,7 +344,7 @@ def show_matches(args):
     if not words(args.query) and not any(filters.values()):
         raise common.CheckError("give at least one word to search for, or a filter")
     slugs = [args.program] if args.program else [p for p in common.programs() if p != SAMPLE]
-    found = search_index.search(args.query, slugs, not args.program, args.history, **filters) if slugs else search_index.Found([], {}, 0)
+    found = search_index.search(args.query, slugs, not args.program, args.history, not args.words_only, args.limit * 2, **filters) if slugs else search_index.Found([], {}, 0)
     if found.problem:
         print("The index could not be used (%s), so the files were read instead." % found.problem, file=sys.stderr)
     if not found.hits:
@@ -351,12 +352,23 @@ def show_matches(args):
         print("no match for %s in %s: %s\nThe trackers, mail and chat were not searched." % (asked, ", ".join(slugs) or "any program (there is none yet)", looked))
     else:
         print("%d of %d matches for %s. Open the source before you rely on one." % (min(args.limit, len(found.hits)), len(found.hits), asked))
-    for d in found.hits[:args.limit]:
+    shown = found.hits[:args.limit]
+
+    def show(d):
         who = " (%s, %s)" % (d["owner"] or "NOBODY", "due " + d["due"] if d["due"] else "no date") if any(filters.values()) and d["owner"] is not None else ""
         print("- %s%s%s: %s" % (d["where"], " [%s]" % d["state"] if d["state"] else "", who, snippet(d["text"], words(args.query))))
+    for d in shown:
+        show(d)
     if found.older:
         print("%d older version%s of a changed record also match%s; add --history to see %s." % (
             found.older, "" if found.older == 1 else "s", "es" if found.older == 1 else "", "it" if found.older == 1 else "them"))
+    others = [d for d in found.near if d["where"] not in {x["where"] for x in shown}][:args.limit]
+    if others:
+        print("Closest in meaning. Something is always closest, so these may be unrelated:")
+        for d in others:
+            show(d)
+    if found.note:
+        print(found.note[0].upper() + found.note[1:])
     return 0
 
 
@@ -373,11 +385,12 @@ def main():
     s = sub.add_parser("search", help="find records, reports and lessons")
     s.add_argument("query", nargs="?", default="", help="words, or an id; may be left out when a filter is given")
     s.add_argument("--program", help="only this program (default: all but the sample)")
-    s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--limit", type=int, default=5, help="how many to show of each kind")
     s.add_argument("--kind", default="", choices=["risk", "issue", "assumption"] + sorted(search_index.KINDS.values()))
     s.add_argument("--owner", default="", help="part of a name, or none for records with nobody")
     s.add_argument("--due-by", default="", metavar="DATE", help="due on or before this date")
     s.add_argument("--open", action="store_true", help="only risks, actions, dependencies and work that are still open")
+    s.add_argument("--words-only", action="store_true", help="leave out the entries closest in meaning")
     s.add_argument("--history", action="store_true", help="also older versions of a record that has changed")
     i = sub.add_parser("index", help="bring the search index up to date; every search does this by itself")
     i.add_argument("--check", action="store_true", help="compare the index with every file")
@@ -393,6 +406,10 @@ def main():
         for x in bad[:20]:
             print(x, file=sys.stderr)
         print("search index: %d written, %d removed%s" % (done.written, done.removed, ", %d problems" % len(bad) if args.check else ""))
+        try:
+            print("searchable by meaning: %d of %d entries" % search_index.embed_all(lambda n, of: print("embedded %d of %d" % (n, of), file=sys.stderr), 0 if args.check else None))
+        except embeddings.Unavailable as e:
+            print("meaning search is not available: %s" % e)
         if bad:
             print("run python3 scripts/knowledge.py index --rebuild", file=sys.stderr)
         return 1 if bad else 0

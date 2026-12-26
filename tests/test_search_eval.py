@@ -11,9 +11,9 @@ class TestEval(RootCase):
         out = load_out(self.run_ok("scripts/search_eval.py", "--questions", REPO / "fixtures/search-questions.json"))
         for group in ("id", "same words"):
             g = out["groups"][group]
-            self.assertEqual(g["in_top_5"], g["questions"], group)
-        self.assertGreaterEqual(out["groups"]["full question"]["in_top_5"], 4)
-        self.assertEqual(out["groups"]["all"]["questions"], 32)
+            self.assertEqual(g["by_word"], g["questions"], group)
+        self.assertGreaterEqual(out["groups"]["full question"]["by_word"], 4)
+        self.assertEqual(out["groups"]["all"]["questions"], 52)
 
     def test_counts_places_and_refuses_an_answer_that_does_not_exist(self):
         d = self.write_program("pay", [])
@@ -22,8 +22,9 @@ class TestEval(RootCase):
         f = d / "q.json"
         f.write_text(json.dumps({"questions": [{"group": "g", "ask": "sandbox", "expect": ["R-001"]}, {"group": "g", "ask": "supplier", "expect": ["R-002"]}]}))
         out = load_out(self.run_ok("scripts/search_eval.py", "--program", "pay", "--questions", f))
-        self.assertEqual(out["groups"]["all"], {"questions": 2, "first": 1, "in_top_5": 1})
-        self.assertEqual(out["missed"], [{"ask": "supplier", "expect": ["R-002"], "found_at": None}])
+        self.assertEqual(out["groups"]["all"], {"questions": 2, "by_word": 1, "by_meaning": 0, "either": 1})
+        self.assertEqual(out["missed"], [{"ask": "supplier", "expect": ["R-002"]}])
+        self.assertIn("words only", out["note"])
         f.write_text(json.dumps({"questions": [{"group": "g", "ask": "x", "expect": ["R-009"]}]}))
         r = run("scripts/search_eval.py", "--program", "pay", "--questions", f, root=self.root)
         self.assertEqual(r.returncode, 1)

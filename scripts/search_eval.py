@@ -19,19 +19,22 @@ TOP = 5
 
 
 def evaluate(questions, slug):
-    groups, misses = {}, []
+    """Counts for word matches, for the closest in meaning, and for either: a search shows five of each."""
+    groups, misses, notes = {}, [], []
     for q in questions:
-        got = [d["id"] for d in search_index.search(q["ask"], [slug], False).hits]
-        place = next((n for n, i in enumerate(got, 1) if i in q["expect"]), None)
+        found = search_index.search(q["ask"], [slug], False, meaning=True, limit=TOP)
+        notes.append(found.note)
+        by_word, by_meaning = [any(d["id"] in q["expect"] for d in hits[:TOP]) for hits in (found.hits, found.near)]
         for name in (q["group"], "all"):
-            g = groups.setdefault(name, {"questions": 0, "first": 0, "in_top_%d" % TOP: 0})
+            g = groups.setdefault(name, {"questions": 0, "by_word": 0, "by_meaning": 0, "either": 0})
             g["questions"] += 1
-            g["first"] += place == 1
-            g["in_top_%d" % TOP] += bool(place and place <= TOP)
-        if not place or place > TOP:
-            misses.append({"ask": q["ask"], "expect": q["expect"], "found_at": place})
+            g["by_word"] += by_word
+            g["by_meaning"] += by_meaning
+            g["either"] += by_word or by_meaning
+        if not (by_word or by_meaning):
+            misses.append({"ask": q["ask"], "expect": q["expect"]})
     groups["all"] = groups.pop("all")
-    return {"program": slug, "groups": groups, "missed": misses}
+    return {"program": slug, "in_the_first": TOP, "note": notes[-1], "groups": groups, "missed": misses}
 
 
 def main():

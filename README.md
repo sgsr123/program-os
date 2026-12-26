@@ -138,9 +138,27 @@ install. The files stay the record: every search first re-reads whatever changed
 `git pull`. If the code that reads the files changes, the index rebuilds itself. If the index is damaged it is made
 again, and if it is locked the files are read instead. You can delete `.index/` at any time.
 
-Search matches words, not meaning. On 32 questions about the sample program, `search_eval.py` finds the right record in the
-top five for all 13 that use its id or its words, 4 of 5 asked as full questions, and only 3 of 14 asked in other words. So
-if a search finds nothing useful, try the words the record would use. To measure your own program, write
+### Searching by meaning
+
+"Supplier paperwork" can find "Vendor certificate renewal slips" when [Ollama](https://ollama.com) is running on your
+machine. This is optional. Start Ollama, get the model once, and fill the index:
+
+```bash
+ollama pull hf.co/CompendiumLabs/bge-base-en-v1.5-gguf
+python3 scripts/knowledge.py index
+```
+
+- The embeddings sit in the same SQLite file. Each search embeds new or changed text first, for about three seconds at
+  most, and says how much is left.
+- Matches on your words come first. The entries closest in meaning follow under their own heading, because something is
+  always closest, even when nothing is related. "No match" still means that no record holds your words.
+- Your text goes only to Ollama on this machine. An address elsewhere, or a model that Ollama runs in its cloud, is refused.
+- Without Ollama, search works by words and says so. `--words-only` leaves meaning out, and `config/search.json` names the
+  model or switches it off.
+
+`search_eval.py` asks 52 questions about the sample program. The right record is in the top five by word for 34, by meaning
+for 44, and in one of the two lists for 49. On the 20 kept back while the design was chosen, that is 14, 19 and 19. The
+sample is small and the questions were written by the agent that built the search, so measure your own: write
 `programs/<slug>/search-questions.json` in the same form as `fixtures/search-questions.json`.
 
 ## How it learns from you

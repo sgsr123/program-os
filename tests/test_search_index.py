@@ -153,6 +153,12 @@ class TestItLooksAfterItself(IndexCase):
             self.assertEqual(si.sync(["pay"]).rebuilt, True)
             self.assertEqual(len(self.where("quota")), 1)
 
+    def test_a_broken_file_in_one_program_does_not_stop_another(self):
+        (self.ship / "raid.jsonl").write_text("{broken\n")
+        self.assertEqual(len(self.where("quota")), 1)
+        with mock.patch.object(si, "version", lambda: "another"):
+            self.assertEqual(len(self.where("quota")), 1)
+
     def test_a_damaged_index_is_made_again(self):
         self.where("quota")
         for junk in (b"not a database at all" * 100, b"", self.db.read_bytes()[:5000]):

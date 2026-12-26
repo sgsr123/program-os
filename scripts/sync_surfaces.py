@@ -30,7 +30,7 @@ COPILOT_RULES = """## Working in Copilot agent mode
   each thing left to do and `--close W-NNN` for each one finished. Outside a skill, save at once when I decide something,
   change topic or stop: `python3 scripts/knowledge.py note --program <slug> --summary '<where we are>' --open-work '<item>'`.
   Before you say that something was never discussed or decided, run `python3 scripts/knowledge.py search '<words>'`.
-  It matches words, not meaning, so search again with other words for the same thing.
+  Entries under "Closest in meaning" may be unrelated: open one before you use it. If it searched by words only, try other words too.
 - To remember something I tell you (S8): `python3 scripts/learn.py save --category <category> --fact '<fact>'`,
   plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this machine. Use
   `--shared` only when I say others may read it. When I answer a suggestion from the briefing, run

@@ -1,5 +1,5 @@
 {
-  "_doc": "Questions with known answers in the sample program, read by scripts/search_eval.py. Written before any was tried. A hit is the record itself, not a report that mentions it.",
+  "_doc": "Questions with known answers in the sample program, read by scripts/search_eval.py. Each was written before it was tried. How to merge word and meaning search was chosen without the group \"held back\". A hit is the record itself, not a report that mentions it.",
   "questions": [
     {"group": "id", "ask": "R-004", "expect": ["R-004"]},
     {"group": "id", "ask": "D-002", "expect": ["D-002"]},
@@ -32,6 +32,26 @@
     {"group": "other words", "ask": "the hosting site has not agreed a time slot", "expect": ["R-010"]},
     {"group": "other words", "ask": "one team is overloaded", "expect": ["R-009"]},
     {"group": "other words", "ask": "how certain should we sound when giving a date to leadership", "expect": ["D-002"]},
-    {"group": "other words", "ask": "practice run for the database change", "expect": ["A-006"]}
+    {"group": "other words", "ask": "practice run for the database change", "expect": ["A-006"]},
+    {"group": "held back", "ask": "load testing might hit the provider's limits", "expect": ["R-001"]},
+    {"group": "held back", "ask": "the upgrade could take more time than we are allowed to be offline", "expect": ["R-002"]},
+    {"group": "held back", "ask": "we have nobody lined up to do the second security check", "expect": ["R-003"]},
+    {"group": "held back", "ask": "TLS cert from the third party might lapse", "expect": ["R-004"]},
+    {"group": "held back", "ask": "phones cannot be updated the week we go live", "expect": ["R-005"]},
+    {"group": "held back", "ask": "finding products may need bigger servers", "expect": ["R-006"]},
+    {"group": "held back", "ask": "missing signature from the business partner", "expect": ["R-007"]},
+    {"group": "held back", "ask": "helpdesk has no instructions for the new process", "expect": ["R-008"]},
+    {"group": "held back", "ask": "reporting team has too much on its plate", "expect": ["R-009"]},
+    {"group": "held back", "ask": "still waiting for written approval of downtime", "expect": ["R-010"]},
+    {"group": "held back", "ask": "backlog never shrinks", "expect": ["R-011"]},
+    {"group": "held back", "ask": "unknown client keeps calling the retired system", "expect": ["R-012"]},
+    {"group": "held back", "ask": "no way back if go-live breaks", "expect": ["R-013"]},
+    {"group": "held back", "ask": "what can be built with mocks in the meantime", "expect": ["A-002"]},
+    {"group": "held back", "ask": "redo the estimate for the reporting work", "expect": ["A-003"]},
+    {"group": "held back", "ask": "material for leadership before the meeting", "expect": ["A-004"]},
+    {"group": "held back", "ask": "nobody assigned to practise going back to the previous version", "expect": ["A-005", "R-013"]},
+    {"group": "held back", "ask": "which team goes first on the API that others need", "expect": ["D-001", "A-001"]},
+    {"group": "held back", "ask": "should we commit to one exact day", "expect": ["D-002"]},
+    {"group": "held back", "ask": "alpha is stuck until bravo finishes something", "expect": ["DEP-001", "D-001", "A-001"]}
   ]
 }

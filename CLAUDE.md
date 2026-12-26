@@ -24,7 +24,7 @@ To pick a program up again: `python3 scripts/briefing.py --program <slug>`. In p
 each thing left to do and `--close W-NNN` for each one finished. Outside a skill, save at once when I decide something,
 change topic or stop: `python3 scripts/knowledge.py note --program <slug> --summary '<where we are>' --open-work '<item>'`.
 Before you say that something was never discussed or decided, run `python3 scripts/knowledge.py search '<words>'`.
-It matches words, not meaning, so search again with other words for the same thing.
+Entries under "Closest in meaning" may be unrelated: open one before you use it. If it searched by words only, try other words too.
 
 To remember something I tell you (S8), at any time: `python3 scripts/learn.py save --category <category>
 --fact '<fact>'`, plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this
@@ -56,7 +56,7 @@ run `python3 scripts/learn.py answer <id> <accept|reject|snooze>`. Never answer 
 |---|---|
 | `RULES.md` | The operating rules. The one source for both agents |
 | `skills/<name>/SKILL.md` | The one source for each skill |
-| `config/` | `sources.json` (systems of record), `status-map.json`, `calendar.json`, `outward-tools.json`, `skills.json`, `program-types.json` |
+| `config/` | `sources.json` (systems of record), `status-map.json`, `search.json`, `calendar.json`, `outward-tools.json`, `skills.json`, `program-types.json` |
 | `programs/<slug>/` | `charter.json`, the ledgers (`raid`, `decisions`, `actions`, `dependencies`, `forecasts`, `ships`, `sessions`, `open-work`), `status/`, `memos/`, `knowledge/` (pages built from the ledgers), `cache/` (raw pulls, not in git) |
 | `portfolio/portfolio.json` | Programs, priority, shared teams |
 | `network/stakeholders.json` | People, decision rights, preferred format |

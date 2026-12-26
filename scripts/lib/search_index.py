@@ -4,8 +4,13 @@
 (.index/search.sqlite), brings that copy up to date first, and gives the same answers in the same order. If the index cannot
 be used, `search` reads the files and says why. Each entry has a stable key and a mark of its content, so only what changed
 is written again.
+
+With a local model (embeddings.py), `search` also lists the entries closest in meaning. That list is kept apart: something is
+always closest, even when nothing is related. An embedding belongs to a text, not to an entry, so moved text keeps its own.
 """
+import array
 import hashlib
+import heapq
 import json
 import math
 import os
@@ -13,9 +18,11 @@ import re
 import sqlite3
 import time
 from collections import Counter
+from operator import mul
 from pathlib import Path
 
 import common
+import embeddings
 
 LEDGERS = ("raid", "decisions", "actions", "dependencies", "open-work", "sessions")
 LESSONS = ("learnings", "failures")
@@ -25,12 +32,17 @@ KINDS = {"decisions": "decision", "actions": "action", "dependencies": "dependen
 FIELDS = ("where", "id", "state", "main", "text", "kind", "owner", "due", "open", "scope", "place", "old")
 WAIT = 5.0                      # seconds to wait for the other agent
 RACE = 2_000_000_000            # nanoseconds. A file changed this close to when we looked is read again, not trusted
+TEXT = 1500                     # characters of an entry that are embedded: about what the model can read
+BATCH = 32
+PATIENCE = 3.0                  # seconds one search spends on embedding new text before it answers
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (version TEXT);
 CREATE TABLE IF NOT EXISTS file (path TEXT PRIMARY KEY, slug TEXT, signature TEXT, sha TEXT, seen INTEGER);
-CREATE TABLE IF NOT EXISTS entry (n INTEGER PRIMARY KEY, path TEXT NOT NULL, key TEXT NOT NULL, mark TEXT NOT NULL, size INTEGER DEFAULT 0,
+CREATE TABLE IF NOT EXISTS entry (n INTEGER PRIMARY KEY, path TEXT NOT NULL, key TEXT NOT NULL, mark TEXT NOT NULL, size INTEGER DEFAULT 0, say TEXT,
   "where" TEXT, id TEXT, state TEXT, main TEXT, text TEXT, kind TEXT, owner TEXT, due TEXT, open INTEGER, scope TEXT, place TEXT, old INTEGER, UNIQUE (path, key));
-CREATE VIRTUAL TABLE IF NOT EXISTS terms USING fts5 (tokens, tokenize = "unicode61 remove_diacritics 0 tokenchars '-'")
+CREATE VIRTUAL TABLE IF NOT EXISTS terms USING fts5 (tokens, tokenize = "unicode61 remove_diacritics 0 tokenchars '-'");
+CREATE INDEX IF NOT EXISTS entry_say ON entry (say);
+CREATE TABLE IF NOT EXISTS vector (say TEXT PRIMARY KEY, model TEXT, v BLOB)
 """
 
 
@@ -41,10 +53,11 @@ class Sync:
 
 
 class Found:
-    """hits, places {name: entries looked at}, older (matches in superseded versions, not shown), problem (why the index was not used)"""
+    """hits, places {name: entries looked at}, older (matches in superseded versions, not shown), problem (why the index was not used),
+    near (closest in meaning, best first), note (what meaning search could not do)"""
 
     def __init__(self, hits, places, older, problem=""):
-        self.hits, self.places, self.older, self.problem = hits, places, older, problem
+        self.hits, self.places, self.older, self.problem, self.near, self.note = hits, places, older, problem, [], ""
 
 
 # ---------- reading the files ----------
@@ -222,6 +235,10 @@ def mark(d):
     return hashlib.sha256(json.dumps([d[f] for f in FIELDS], ensure_ascii=False).encode("utf-8", "replace")).hexdigest()[:20]
 
 
+def said(d):
+    return hashlib.sha256(d["text"][:TEXT].encode("utf-8", "replace")).hexdigest()[:24]
+
+
 def signature(p):
     s = p.stat()
     return "%d %d %d" % (s.st_size, s.st_mtime_ns, s.st_ctime_ns), max(s.st_mtime_ns, s.st_ctime_ns)
@@ -243,8 +260,8 @@ def store(con, slug, place, p, name, sign, sha, seen, done):
         if k in have and have[k][1] == m:
             continue
         t = tokens(d)
-        cur = con.execute("INSERT INTO entry (path, key, mark, size, %s) VALUES (%s)" % (", ".join('"%s"' % f for f in FIELDS), ", ".join("?" * (4 + len(FIELDS)))),
-                          [name, k, m, len(t)] + [d[f] for f in FIELDS])
+        cur = con.execute("INSERT INTO entry (path, key, mark, size, say, %s) VALUES (%s)" % (", ".join('"%s"' % f for f in FIELDS), ", ".join("?" * (5 + len(FIELDS)))),
+                          [name, k, m, len(t), said(d)] + [d[f] for f in FIELDS])
         con.execute("INSERT INTO terms (rowid, tokens) VALUES (?, ?)", (cur.lastrowid, " ".join(t)))
         done.written += 1
     con.execute("INSERT OR REPLACE INTO file VALUES (?, ?, ?, ?, ?)", (name, slug, sign, sha, seen))
@@ -290,6 +307,9 @@ def update(con, slugs):
             drop(con, rows)
             con.execute("DELETE FROM file WHERE path = ?", (name,))
             done.removed += len(rows)
+        read_so_far = {slug for (slug,) in con.execute("SELECT DISTINCT slug FROM file")}
+        if not any(slug for slug, _, _ in files(sorted(alive - read_so_far))):       # else an unread program's embeddings look unused
+            con.execute("DELETE FROM vector WHERE say NOT IN (SELECT say FROM entry)")
         if gone:
             con.execute("INSERT INTO terms (terms) VALUES ('optimize')")       # otherwise deleted words linger inside the word list
         con.execute("COMMIT")
@@ -321,11 +341,15 @@ def sync(slugs):
     return use(lambda con: update(con, slugs))
 
 
+def scoped(slugs, everywhere):
+    """(condition, values) for the entries that belong to these programs"""
+    marks = ", ".join("?" * len(slugs))
+    return "(f.slug IN (%s) OR (f.slug = '' AND (? OR e.scope IN ('', %s))))" % (marks, marks), [*slugs, int(everywhere), *slugs]
+
+
 def query_index(con, query, slugs, everywhere, history, filters):
     update(con, slugs)
-    marks = ", ".join("?" * len(slugs))
-    scope = "f.slug IN (%s) OR (f.slug = '' AND (? OR e.scope IN ('', %s)))" % (marks, marks)
-    named = [*slugs, int(everywhere), *slugs]
+    scope, named = scoped(slugs, everywhere)
     totals = {old: (n, size) for old, n, size in con.execute(
         "SELECT e.old, count(*), sum(e.size) FROM entry e JOIN file f USING (path) WHERE %s GROUP BY e.old" % scope, named)}
     counted = dict(con.execute("SELECT e.place, sum(1 - e.old) FROM entry e JOIN file f USING (path) WHERE %s GROUP BY e.place" % scope, named))
@@ -337,9 +361,72 @@ def query_index(con, query, slugs, everywhere, history, filters):
     return answer(query, [(r[0], dict(zip(FIELDS, r[2:])), r[1].split()) for r in rows], totals, counted, history, keeper(**filters))
 
 
-def search(query, slugs, everywhere, history=False, **filters):
+# ---------- meaning ----------
+
+def embed(con, model, slugs, seconds=None, tell=None):
+    """Embed what has no embedding yet, newest first, saving as it goes. Returns (embedded, all) for these programs."""
+    con.execute("DELETE FROM vector WHERE model != ?", (model.id,))
+    scope, named = scoped(slugs, True)
+    base = "FROM entry e JOIN file f USING (path) LEFT JOIN vector v ON v.say = e.say WHERE e.old = 0 AND %s" % scope
+    todo = con.execute("SELECT e.say, max(e.text) %s AND v.say IS NULL GROUP BY e.say ORDER BY max(e.n) DESC" % base, named).fetchall()
+    end = time.monotonic() + seconds if seconds is not None else None
+    for at in range(0, len(todo), BATCH):
+        if end is not None and time.monotonic() >= end:
+            break
+        batch = todo[at:at + BATCH]
+        made = model.embed([t[:TEXT] for _, t in batch])
+        con.execute("BEGIN IMMEDIATE")
+        con.executemany("INSERT OR REPLACE INTO vector SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM entry WHERE say = ?1)",
+                        [(say, model.id, v.tobytes()) for (say, _), v in zip(batch, made)])
+        con.execute("COMMIT")
+        if tell:
+            tell(min(at + BATCH, len(todo)), len(todo))
+    return con.execute("SELECT count(v.say), count(*) " + base, named).fetchone()
+
+
+def dot(a, b):
+    return math.sumprod(a, b) if hasattr(math, "sumprod") else sum(map(mul, a, b))
+
+
+def nearest(con, vector, model, slugs, everywhere, keep, limit):
+    scope, named = scoped(slugs, everywhere)
+    best = []
+    for n, v, *few in con.execute("SELECT e.n, v.v, e.kind, e.owner, e.due, e.open FROM entry e JOIN file f USING (path) JOIN vector v ON v.say = e.say "
+                                  "WHERE e.old = 0 AND v.model = ? AND " + scope, [model.id] + named):
+        if keep(dict(zip(("kind", "owner", "due", "open"), few))):
+            one = array.array("f")
+            one.frombytes(v)
+            if len(one) == len(vector):
+                best.append((dot(vector, one), -n))
+    return [dict(zip(FIELDS, con.execute("SELECT %s FROM entry WHERE n = ?" % ", ".join('"%s"' % f for f in FIELDS), (-n,)).fetchone()))
+            for _, n in heapq.nlargest(limit, best)]
+
+
+def add_meaning(con, found, query, slugs, everywhere, filters, limit):
     try:
-        return use(lambda con: query_index(con, query, slugs, everywhere, history, filters))
+        model = embeddings.Model()
+        have, total = embed(con, model, slugs, PATIENCE)
+        found.near = nearest(con, model.question(query), model, slugs, everywhere, keeper(**filters), limit)
+        if have < total:
+            found.note = "only %d of %d entries can be searched by meaning so far; finish with: python3 scripts/knowledge.py index" % (have, total)
+    except embeddings.Unavailable as e:
+        found.note = "Searched by words only: %s." % e
+
+
+def embed_all(tell, seconds=None):
+    """(embedded, all) over every program. With 0 seconds it only counts."""
+    model = embeddings.Model()
+    return use(lambda con: embed(con, model, common.programs(), seconds, tell))
+
+
+def search(query, slugs, everywhere, history=False, meaning=False, limit=20, **filters):
+    def both(con):
+        found = query_index(con, query, slugs, everywhere, history, filters)
+        if meaning and words(query):
+            add_meaning(con, found, query, slugs, everywhere, filters, limit)
+        return found
+    try:
+        return use(both)
     except (sqlite3.Error, OSError) as e:
         found = scan(query, slugs, everywhere, history, **filters)
         found.problem = "%s: %s" % (type(e).__name__, e)

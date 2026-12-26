@@ -12,6 +12,8 @@ REPO = Path(__file__).resolve().parents[1]
 for p in ("scripts", "scripts/lib", "scripts/sources", "hooks/claude"):
     sys.path.insert(0, str(REPO / p))
 
+os.environ["OLLAMA_HOST"] = "127.0.0.1:9"        # nothing listens there: a test must not depend on a real Ollama
+
 import common  # noqa: E402
 
 
