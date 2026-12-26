@@ -70,11 +70,24 @@ includes it; without it you get status but no forecast.
 
 Git ignores `.env`, and the commit check refuses it and any value inside it. A key is sent only to the host you set.
 
-## The ten skills
+## The eleven skills
 
 `/program-onboard`, `/status-trueup`, `/forecast`, `/raid-review`, `/dependency-map`, `/meeting-debrief`,
-`/steerco-prep`, `/premortem`, `/retro-to-memory`, `/session-boot`. Each is one file, `skills/<name>/SKILL.md`. You
+`/steerco-prep`, `/premortem`, `/retro-to-memory`, `/session-boot`, `/system-map`. Each is one file, `skills/<name>/SKILL.md`. You
 can also just ask: "are we on track?" routes to `/status-trueup`.
+
+## Understand the code behind a program
+
+Give `/system-map` your local git clones and your architecture diagram. It finds the components, who owns and changes
+them, and what depends on what. Then it lists where the diagram, the code and the tracker disagree, and proposes risks.
+
+- **Code:** package files and imports for Python, JavaScript, TypeScript, Go, Java, Kotlin, C#, C and C++, plus Cargo
+  path dependencies. Each dependency comes with the file and line it was seen on.
+- **Diagrams:** Mermaid flowcharts and C4, PlantUML, and draw.io. The agent can copy an image into Mermaid for you to
+  confirm, and the result says that an AI read it.
+- **Not covered:** calls over a network, shared databases, test results, and code that is not in a git clone.
+
+It changes nothing in your repositories, and the map stays in the program's folder, which git ignores.
 
 ## How it learns from you
 
@@ -116,6 +129,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 | `forecast_score.py` | Scores past forecasts against what happened | `python3 scripts/forecast_score.py --program fixture` |
 | `evidence_check.py` | Compares Done in the tracker with merges and deploys | `python3 scripts/evidence_check.py --program fixture` |
 | `deps_graph.py` | Cycles, critical path, late blockers between teams | `python3 scripts/deps_graph.py --program fixture` |
+| `system_map.py` | Components, owners and dependencies in the code, compared with the diagram and the tracker | `python3 scripts/system_map.py --program my-program --repo ../service --diagram ../service/docs/arch.mmd` |
 | `raid_check.py` | Risks with no owner, trigger or date, or past due | `python3 scripts/raid_check.py --program fixture` |
 | `meeting_extract.py` | Marked decisions, actions and risks in a transcript | `python3 scripts/meeting_extract.py fixtures/transcript.md --program fixture` |
 

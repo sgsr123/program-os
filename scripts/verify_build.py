@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parents[1]
 SEEDS = [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 P85_BAND, P50_BAND, MIN_UNSTABLE = (0.75, 0.92), (0.42, 0.65), 9
 SKILLS = ["program-onboard", "status-trueup", "forecast", "raid-review", "dependency-map", "meeting-debrief", "steerco-prep",
-          "premortem", "retro-to-memory", "session-boot"]
+          "premortem", "retro-to-memory", "session-boot", "system-map"]
 PATHS = """RULES.md CLAUDE.md README.md BUILD-STATE.md .gitignore .env.example .claude/settings.json .github/copilot-instructions.md .vscode/tasks.json
 hooks/claude/session_start.py hooks/claude/guard_jsonl.py hooks/claude/outward_guard.py hooks/claude/verify_grounding.py hooks/git/pre-commit
 identity/operating-principles.md identity/voice.md config/sources.json config/status-map.json config/calendar.json
@@ -246,7 +246,7 @@ def main():
     report(3, "unit tests", [tail(unit, 25)] if unit.returncode else [], [] if unit.returncode else [l for l in unit.stdout.splitlines() if l.startswith("Ran ")])
     r = py("scripts/sync_surfaces.py", "--check")
     same = (REPO / "RULES.md").read_text(encoding="utf-8").strip() in (REPO / ".github/copilot-instructions.md").read_text(encoding="utf-8")
-    report(4, "ten skills, their wrappers and prompts, no drift", skill_problems() + ([tail(r)] if r.returncode else [])
+    report(4, "eleven skills, their wrappers and prompts, no drift", skill_problems() + ([tail(r)] if r.returncode else [])
            + ([] if same else ["copilot-instructions.md does not hold RULES.md word for word"]))
     settings = common.load_json(REPO / ".claude/settings.json")["hooks"]
     wired = " ".join(h["command"] for g in settings.values() for m in g for h in m["hooks"])

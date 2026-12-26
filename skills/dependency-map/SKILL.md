@@ -26,7 +26,10 @@ triggers: [dependencies, blockers, critical path, what are we waiting on, who is
    When you get them, append a record to `dependencies.jsonl`
    (`id, from_issue, to_issue, from_team, to_team, link_type, need_by, owner, status, source`).
 7. If `in_register_not_in_tracker` is not empty, the register and the tracker disagree. Say which.
-8. "Nothing is blocked" needs S3: name the link types and boards that were read.
+8. If `programs/<slug>/cache/system-map.json` exists, list each edge there whose `tracker` is "no link": the code
+   depends on another team and the tracker does not say so. If it does not exist, put code dependencies under
+   `## Not covered` and offer `/system-map`.
+9. "Nothing is blocked" needs S3: name the link types and boards that were read.
 
 ## Gates
 

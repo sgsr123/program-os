@@ -1,4 +1,4 @@
 {
   "_doc": "Skills whose answers must carry the S7 grounding line. The Claude Stop hook reads this.",
-  "grounded_skills": ["status-trueup", "forecast", "raid-review", "dependency-map", "steerco-prep", "premortem"]
+  "grounded_skills": ["status-trueup", "forecast", "raid-review", "dependency-map", "steerco-prep", "premortem", "system-map"]
 }

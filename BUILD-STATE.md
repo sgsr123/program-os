@@ -52,6 +52,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Added `helix_alm.py` for Helix ALM (Perforce ALM), written from the published 2026.2 API schema and tested only against a fake. It has never read a real server.
 - Added `learn.py`: remember, notice and suggest, kept in `memory/private/` (ignored by git). Self-changes to skills and forecast calibration are left out on purpose. Its patterns have been tested only on simulated use.
 - Real programs are ignored by git and refused by the commit check (`check_secrets.py`), because the repository is public.
+- Added `/system-map` (`system_map.py`, `lib/diagrams.py`): code and diagrams. Test cases and test results are a later step. Tried on two real Python repositories; the other languages and all diagrams are tested only on small planted examples.
 
 ## Pending (step 9 and §7c)
 

@@ -22,13 +22,13 @@ triggers: [risks, RAID log, issues, what needs escalating, what are we worried a
    happened. If it did, the risk is now an issue: set `became_issue_date`.
 3. Look for risks the log does not have, in the pack: aging work (`flow.aging_wip`), unstable
    throughput (`forecast.stability`), late blockers and cycles (`dependencies`), claimed-done items
-   (`evidence.claimed`). Skip one that an existing item already covers.
+   (`evidence.claimed`). If `programs/<slug>/cache/system-map.json` exists, add its `proposed_risks`. Skip one that an existing item already covers.
 4. Write each proposal with a title, a trigger someone could observe, a trigger date, a due date and
    a proposed owner from the stakeholder files. Do not log a proposal until I accept it. Then append
    it: `python3 scripts/lib/common.py append programs/<slug>/raid.jsonl '<json>' --id-prefix R`.
    When I accept or turn one down, record it: `python3 scripts/learn.py choice --program <slug> --kind risk
    --item '<item>' --answer <accepted|rejected>`, where the item is one of: aging work, unstable team, late
-   blocker, cycle, claimed done, other.
+   blocker, cycle, claimed done, other. For a risk from the code, use the `item` that `system_map.py` gave it.
 5. To change an item, append a full record with the same `id`, the new `updated` time and
    `"_supersedes": "<UTC now>"`.
 6. "No risks" is a claim about the world. If you say it, name everywhere you looked (S3).

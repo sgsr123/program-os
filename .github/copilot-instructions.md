@@ -64,6 +64,7 @@ Copilot agent mode.
 | start of a session, after a compaction, where were we, what needs my attention | `/session-boot` |
 | status, weekly update, where are we, are we on track, RAG | `/status-trueup` |
 | steerco, steering committee, pre-read, decision memo, escalate to leadership | `/steerco-prep` |
+| codebase, repositories, architecture diagram, how does the system fit together, who owns this code, hidden dependencies | `/system-map` |
 
 ## Layout
 

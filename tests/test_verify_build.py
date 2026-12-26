@@ -30,7 +30,7 @@ class TestParts(unittest.TestCase):
 
     def test_skill_check(self):
         self.assertEqual(vb.skill_problems(), [])
-        self.assertEqual(len(vb.SKILLS), 10)
+        self.assertEqual(len(vb.SKILLS), 11)
 
     def test_missing_paths(self):
         self.assertIn("no/such/file", vb.missing_paths(["RULES.md", "no/such/file"]))

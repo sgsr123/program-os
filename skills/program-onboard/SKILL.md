@@ -53,6 +53,7 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
 9. Add the program to `portfolio/portfolio.json`. If closed epics were given, write
    `programs/<slug>/closed-epics.json` and run
    `python3 scripts/backtest.py --program <slug> --epics programs/<slug>/closed-epics.json`.
+10. If I have local clones of the code or an architecture diagram, offer `/system-map`.
 
 On fixtures: `fixtures/charter.json` holds the interview answers, and
 `python3 scripts/make_fixtures.py --install` does steps 4 to 6.
