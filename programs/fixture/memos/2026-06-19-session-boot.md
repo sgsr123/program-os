@@ -16,7 +16,7 @@ The ledgers, the charter's freshness and the generated files all pass. The git h
 
 - Five proposed risks from the RAID review wait for a yes or no
 - The Copilot tool names in config/sources.json are still unprobed
-- BUILD-STATE.md: steps 8 and 9 are not finished
+- BUILD-STATE.md: step 9 is not finished (two-agent parity check, live backtest)
 
 ## Not covered
 
