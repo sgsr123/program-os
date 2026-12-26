@@ -131,7 +131,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 | `jsonl_check.py` | Every ledger parses and matches its schema | `python3 scripts/jsonl_check.py` |
 | `check_jsonl_append.py` | No staged ledger changes an old line | `python3 scripts/check_jsonl_append.py` |
 | `check_output.py` | A report has its grounding line, audience and gaps | `python3 scripts/check_output.py programs/fixture/status/2026-06-19-director.md` |
-| `check_secrets.py` | No tokens or home-directory paths in staged files | `python3 scripts/check_secrets.py --all` |
+| `check_secrets.py` | No tokens, home-directory paths or real program details in staged files | `python3 scripts/check_secrets.py --all` |
 | `sync_surfaces.py` | Regenerates both agents' files from the shared source | `python3 scripts/sync_surfaces.py --check` |
 | `install_git_hooks.py` | Turns on the commit checks | `python3 scripts/install_git_hooks.py` |
 | `make_fixtures.py` | Regenerates the synthetic program | `python3 scripts/make_fixtures.py --seed 42` |
@@ -145,6 +145,10 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 - **Edit the source, not the copies.** Change `RULES.md` or `skills/`, then run `sync_surfaces.py`.
 - **Holidays matter.** Add them to `config/calendar.json`, or the forecast counts them as working days.
 - **Secrets go in `.env`**, which git ignores.
+- **Real programs stay on your machine.** Git ignores every folder in `programs/` except the sample. The commit check
+  refuses their files, and any new line that holds a real program's name, issue keys or people. It cannot catch text
+  that names none of these. Nothing backs these files up for you, so back up `programs/` and `memory/private/` yourself.
+  Shared files such as `operations/session-state.json` will show as changed; leave them uncommitted.
 
 ## What the numbers do not know
 

@@ -51,6 +51,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - After step 9: added API-key connections (`confluence_rest.py`, `rest_pull.py`, `check_connections.py`, `.env.example`). The Jira Data Center and Confluence Data Center adapters have read Atlassian's public sites without a key. No signed-in call, no Cloud site and no MCP tracker has been tried yet.
 - Added `helix_alm.py` for Helix ALM (Perforce ALM), written from the published 2026.2 API schema and tested only against a fake. It has never read a real server.
 - Added `learn.py`: remember, notice and suggest, kept in `memory/private/` (ignored by git). Self-changes to skills and forecast calibration are left out on purpose. Its patterns have been tested only on simulated use.
+- Real programs are ignored by git and refused by the commit check (`check_secrets.py`), because the repository is public.
 
 ## Pending (step 9 and §7c)
 

@@ -1,3 +1,6 @@
+# Real programs stay on this machine. Only the sample program is shared.
+programs/*
+!programs/fixture/
 programs/*/cache/
 memory/private/
 .env

@@ -11,7 +11,7 @@ triggers: [retro, lessons learned, close the milestone, score the forecasts, how
 
 - What I have told you before: `python3 scripts/learn.py recall --skill retro-to-memory --program <slug>`. Apply it
 - `programs/<slug>/forecasts.jsonl`, `raid.jsonl`, `decisions.jsonl`, and the milestone's status files
-- `memory/failures.jsonl`, `memory/heuristics.json`
+- `memory/failures.jsonl`, `programs/<slug>/memory/failures.jsonl` if it exists, `memory/heuristics.json`
 
 ## Steps
 
@@ -19,7 +19,7 @@ triggers: [retro, lessons learned, close the milestone, score the forecasts, how
 2. Run `python3 scripts/forecast_score.py --program <slug>`. It appends scored records and prints the calibration.
 3. Compare what we said with what happened: forecast against finish; risks that became issues, and how early
    we logged them (`raid_check.py`, `lead_time_days`); issues that no risk had named.
-4. Append to `failures.jsonl`: `date, what_happened, root_cause, impact, prevention, tags`. A prevention
+4. Append to `programs/<slug>/memory/failures.jsonl`: `date, what_happened, root_cause, impact, prevention, tags`. A prevention
    changes a check, a gate or a habit. "Be more careful" is not a prevention.
 5. Save what a fresh session would need: `python3 scripts/learn.py save --category <category> --fact '<fact>'
    --why '<why>' --program <slug>`. It stays on this machine; add `--shared` only if I say others may read it.

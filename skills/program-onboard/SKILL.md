@@ -24,7 +24,8 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
 2. **Ask everything in one message**, with a default for each: goal; measurable outcomes; the
    tracker query that defines the program; epics and labels in scope; teams; audiences; definition
    of done; committed finish date; which systems hold the tracker, code and deploys; closed epics
-   with planned and actual dates (for the backtest). Write people into `network/stakeholders.json`.
+   with planned and actual dates (for the backtest). Write people into `programs/<slug>/stakeholders.json`,
+   which git ignores, never into `network/stakeholders.json`.
 3. **Make the definition of done checkable.** Allowed entries: `merge`, `deploy:<env>`, `accept`.
    If the answer is anything else ("QA is happy"), ask what record would prove it.
 4. **Connect each source.** Make one read-only call, save a sample in
