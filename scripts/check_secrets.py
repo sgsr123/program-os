@@ -39,6 +39,11 @@ def findings(text, env_values):
     return out
 
 
+def is_env_file(path):
+    name = Path(path).name
+    return (name == ".env" or name.startswith(".env.")) and name != ".env.example"
+
+
 def env_values():
     p = common.ROOT / ".env"
     if not p.exists():
@@ -58,7 +63,7 @@ def main():
         files = [(p, common.staged_bytes(p)) for p in common.staged_files()]
     values, bad = env_values(), []
     for path, data in files:
-        if Path(path).name == ".env":
+        if is_env_file(path):
             bad.append("%s: this file must never be committed" % path)
         if b"\0" not in data:
             bad += ["%s:%d: %s" % (path, n, kind) for n, kind in findings(data.decode("utf-8", "replace"), values)]

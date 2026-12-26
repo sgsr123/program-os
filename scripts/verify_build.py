@@ -31,7 +31,7 @@ SEEDS = [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 P85_BAND, P50_BAND, MIN_UNSTABLE = (0.75, 0.92), (0.42, 0.65), 9
 SKILLS = ["program-onboard", "status-trueup", "forecast", "raid-review", "dependency-map", "meeting-debrief", "steerco-prep",
           "premortem", "retro-to-memory", "session-boot"]
-PATHS = """RULES.md CLAUDE.md README.md BUILD-STATE.md .gitignore .claude/settings.json .github/copilot-instructions.md .vscode/tasks.json
+PATHS = """RULES.md CLAUDE.md README.md BUILD-STATE.md .gitignore .env.example .claude/settings.json .github/copilot-instructions.md .vscode/tasks.json
 hooks/claude/session_start.py hooks/claude/guard_jsonl.py hooks/claude/outward_guard.py hooks/claude/verify_grounding.py hooks/git/pre-commit
 identity/operating-principles.md identity/voice.md config/sources.json config/status-map.json config/calendar.json
 config/outward-tools.json config/skills.json portfolio/portfolio.json network/stakeholders.json

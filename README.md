@@ -29,6 +29,46 @@ answers are known. The third proves that everything works.
 
 Then open the folder in your agent and run `/session-boot`. To add a real program, run `/program-onboard`.
 
+## Connect your tools
+
+There are two ways in, and you can mix them. Either way, Program OS only reads, unless you approve a write in the outbox.
+
+**With MCP.** Add the server to your agent, sign in, then run `/program-onboard`. It lists the tools it finds, makes one
+read-only call and maps the fields. For Jira and Confluence Cloud in Claude Code, run this, then `/mcp` to sign in:
+
+```bash
+claude mcp add --transport http --scope project atlassian https://mcp.atlassian.com/v1/mcp/authv2
+```
+
+For Copilot, put the same server in `.vscode/mcp.json`, and never put a key in that file:
+
+```json
+{"servers": {"atlassian": {"type": "http", "url": "https://mcp.atlassian.com/v1/mcp/authv2"}}}
+```
+
+**With an API key.** Copy the template, fill in your keys in an editor, then test them:
+
+```bash
+cp .env.example .env
+```
+
+```bash
+python3 scripts/check_connections.py
+```
+
+| Tool | With MCP | With a key in `.env` |
+|---|---|---|
+| Jira Cloud and Data Center | Yes (the Atlassian server is Cloud only) | `sources/jira_rest.py`, with full history |
+| Confluence Cloud and Data Center | Yes (Cloud only) | `sources/confluence_rest.py` saves pages as text for `/meeting-debrief` |
+| GitHub merges | No: use the `gh` command | `sources/ships_git.py --gh owner/name`, with `GH_TOKEN` or your `gh` sign-in |
+| Any other git host | No | `sources/ships_git.py --repo` reads a local clone. It misses squash merges |
+| Other trackers | Yes, if the tool has an MCP server | `sources/rest_pull.py`, for JSON APIs that answer GET requests. Not GraphQL, so not Linear |
+
+A forecast needs each issue's status history. `jira_rest.py` always reads it. Other tools give it only if their answer
+includes it; without it you get status but no forecast.
+
+Git ignores `.env`, and the commit check refuses it and any value inside it. A key is sent only to the host you set.
+
 ## The ten skills
 
 `/program-onboard`, `/status-trueup`, `/forecast`, `/raid-review`, `/dependency-map`, `/meeting-debrief`,
@@ -46,6 +86,9 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 | `sources/csv_import.py` | Imports any tracker's CSV export. A plain export has no history, so it gives status but no forecast | `python3 scripts/sources/csv_import.py --program my-program --csv export.csv --map "key=Issue key,status=Status,title=Summary,team=Team,created=Created"` |
 | `sources/jira_rest.py` | Pulls issues with full history from Jira. Reads `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_TOKEN` from the environment or `.env` | `python3 scripts/sources/jira_rest.py --program my-program --jql "project = ABC"` |
 | `sources/connector_normalize.py` | Turns raw responses that an agent saved from a connector into the common format | `python3 scripts/sources/connector_normalize.py --program fixture --source fixture-tracker --quarantine-unmapped` |
+| `sources/confluence_rest.py` | Saves Confluence pages as text, by page id or search | `python3 scripts/sources/confluence_rest.py --program my-program --page 123456` |
+| `sources/rest_pull.py` | Pulls issues from any JSON REST API with a key, as set in `config/sources.json` | `python3 scripts/sources/rest_pull.py --program my-program --source gitlab` |
+| `check_connections.py` | Tries each key in `.env` with one read-only call | `python3 scripts/check_connections.py` |
 | `sources/ships_git.py` | Records merges and deploys, and links them to issues | `python3 scripts/sources/ships_git.py --program my-program --repo ../service --deploy-tags "v*"` |
 
 ### Work out the numbers

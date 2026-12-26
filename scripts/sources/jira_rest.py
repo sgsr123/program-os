@@ -8,58 +8,22 @@ Values come from the environment or a gitignored .env. They are never printed.
   python3 scripts/sources/jira_rest.py --program my-program --jql "project = ABC" --team-field customfield_10001
 """
 import argparse
-import base64
-import json
 import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import common  # noqa: E402
 import normalize  # noqa: E402
+import webapi  # noqa: E402
 
 FIELDS = ["summary", "issuetype", "status", "created", "labels", "fixVersions", "issuelinks", "parent"]
 
 
-def http_fetch(method, url, headers, body):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, dict(r.headers), json.loads(r.read().decode("utf-8") or "{}")
-    except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), {}
-    except urllib.error.URLError as e:
-        raise common.CheckError("cannot reach the tracker: %s" % e.reason)
-
-
-class Client:
-    def __init__(self, base, email, token, fetch=http_fetch, sleep=time.sleep):
-        if not base.startswith("https://"):
-            raise common.CheckError("JIRA_BASE_URL must start with https://, so the token is never sent in the clear")
+class Client(webapi.Client):
+    def __init__(self, base, email, token, **kw):
         self.cloud = bool(email)
-        self.api = base.rstrip("/") + ("/rest/api/3" if self.cloud else "/rest/api/2")
-        auth = "Basic " + base64.b64encode(("%s:%s" % (email, token)).encode()).decode() if self.cloud else "Bearer " + token
-        self.headers = {"Authorization": auth, "Accept": "application/json", "Content-Type": "application/json"}
-        self.fetch, self.sleep = fetch, sleep
-
-    def call(self, path, params=None, body=None, allow=()):
-        url = self.api + path + ("?" + urllib.parse.urlencode(params) if params else "")
-        for attempt in range(7):
-            status, headers, data = self.fetch("POST" if body is not None else "GET", url, self.headers, body)
-            if status == 429 or status == 503:
-                wait = {k.lower(): v for k, v in headers.items()}.get("retry-after", "")
-                self.sleep(min(120, int(wait)) if wait.isdigit() else min(120, 2 ** attempt))
-                continue
-            if status in allow:
-                return None
-            if status >= 400:
-                raise common.CheckError("tracker answered HTTP %d for %s" % (status, path))
-            return data
-        raise common.CheckError("tracker kept rate-limiting %s" % path)
+        super().__init__(base.rstrip("/") + ("/rest/api/3" if self.cloud else "/rest/api/2"),
+                         {"Authorization": webapi.atlassian_auth(email, token)}, "Jira", **kw)
 
 
 def search(client, jql, fields):

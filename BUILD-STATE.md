@@ -48,6 +48,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Step 7: all ten skills ran on the fixture program; outputs in `programs/fixture/`. Three gates failed, on exactly the planted faults: `raid-review` (R-003, R-007), `dependency-map` (the three cycle items), `meeting-debrief` (A-005, no owner).
 - Defect found and fixed in step 7: a scope-growth forecast with no finish date gave a blank with no reason. It now says which team takes in work faster than it finishes it.
 - Step 8: `python3 scripts/verify_build.py` exits 0 on Python 3.13.5 and 3.9.6. Pooled backtest over 345 points: P85 84.3%, P50 59.7%; regime change found on 10 of 10 seeds. A copy with three planted defects failed 4 of 10 checks. A fresh clone gave the same `status-pack.json` bytes.
+- After step 9: added API-key connections (`confluence_rest.py`, `rest_pull.py`, `check_connections.py`, `.env.example`). The Jira Data Center and Confluence Data Center adapters have read Atlassian's public sites without a key. No signed-in call, no Cloud site and no MCP tracker has been tried yet.
 
 ## Pending (step 9 and §7c)
 

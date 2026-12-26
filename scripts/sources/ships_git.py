@@ -10,6 +10,7 @@ With no deploy source, deploys are recorded as "not covered". Run it again at an
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -19,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import common  # noqa: E402
 
 LOG_FORMAT = "--format=%H%x1f%cI%x1f%s %b%x1e"
+
+GH_KEYS = ("GH_TOKEN", "GITHUB_TOKEN", "GH_HOST", "GH_ENTERPRISE_TOKEN")
 
 
 def find_keys(text, pattern):
@@ -74,8 +77,14 @@ def from_gh(prs, total, pattern):
     return records, {"merge": "covered", "merges_read": len(prs), "merges_without_key": orphans, "gaps": gaps, "_by_sha": by_sha}
 
 
+def gh_env(values=None):
+    """The environment for gh, with GitHub keys from .env added. Other keys in .env are not passed on."""
+    values = common.load_env() if values is None else values
+    return dict(os.environ, **{k: values[k] for k in GH_KEYS if values.get(k)})
+
+
 def gh(*args):
-    r = subprocess.run(["gh"] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    r = subprocess.run(["gh"] + list(args), env=gh_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if r.returncode:
         raise common.CheckError("gh failed: %s" % r.stderr.decode("utf-8", "replace").strip())
     return json.loads(r.stdout.decode("utf-8"))
@@ -113,7 +122,7 @@ def main():
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--repo", help="path of a local clone")
     src.add_argument("--log-file", help="saved git log: sha, UTC time and subject, separated by 0x1f")
-    src.add_argument("--gh", help="owner/name, read with the gh CLI")
+    src.add_argument("--gh", help="owner/name, read with the gh CLI: its own sign-in, or GH_TOKEN from .env")
     ap.add_argument("--deploys", help="JSON export of deploy records")
     ap.add_argument("--deploy-tags", help="tag pattern that marks a production release, for example \"v*\"")
     ap.add_argument("--env", default="prod", help="environment that --deploy-tags stand for")

@@ -29,7 +29,11 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
 4. **Connect each source.** Make one read-only call, save a sample in
    `programs/<slug>/cache/samples/`, and write the source's entry in `config/sources.json` with a
    `pull` command. Pick the adapter:
-   - Jira over REST: `scripts/sources/jira_rest.py`. The person puts the token in `.env`.
+   - With an API key: ask the person to copy `.env.example` to `.env` and fill it in themselves. Never ask for a
+     key in chat, and never open `.env`. Then run `python3 scripts/check_connections.py`.
+     Jira: `scripts/sources/jira_rest.py`. Confluence: `scripts/sources/confluence_rest.py`. Any other JSON API:
+     write an `api` block and a `field_map`, then run `scripts/sources/rest_pull.py`.
+   - No connector and no key yet: show "Connect your tools" in `README.md`. The person adds the MCP server.
    - A tracker connector: save every raw response page in `programs/<slug>/cache/<date>/raw/`, page to
      the end, write the source's `field_map`, then run `scripts/sources/connector_normalize.py`.
    - Anything else: `scripts/sources/csv_import.py`.
