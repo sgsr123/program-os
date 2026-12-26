@@ -41,7 +41,7 @@ operations/skill-usage.jsonl operations/feedback.jsonl operations/audit-log.json
 programs/fixture/charter.json programs/fixture/raid.jsonl programs/fixture/decisions.jsonl programs/fixture/actions.jsonl
 programs/fixture/sessions.jsonl programs/fixture/open-work.jsonl programs/fixture/knowledge/index.md
 programs/fixture/dependencies.jsonl programs/fixture/forecasts.jsonl programs/fixture/ships.jsonl programs/fixture/status programs/fixture/memos
-scripts/lib/common.py fixtures/expected.json tests""".split()
+scripts/lib/common.py scripts/lib/search_index.py fixtures/expected.json fixtures/search-questions.json tests""".split()
 
 
 def clean_env(root=None):

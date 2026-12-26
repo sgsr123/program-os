@@ -18,8 +18,8 @@ triggers: [start of a session, after a compaction, where were we, what needs my 
 
 1. Run the briefing: `python3 scripts/briefing.py`. If I name a program, add `--program <slug>`: it shows where we
    left off and every open item.
-2. Run the health checks: `python3 scripts/jsonl_check.py`, `python3 scripts/freshness_check.py` and
-   `python3 scripts/sync_surfaces.py --check`.
+2. Run the health checks: `python3 scripts/jsonl_check.py`, `python3 scripts/freshness_check.py`,
+   `python3 scripts/sync_surfaces.py --check` and `python3 scripts/knowledge.py index --check`.
 3. Run `git config core.hooksPath`. If it does not print `hooks/git`, run `python3 scripts/install_git_hooks.py`.
 4. If `config/sources.json` still says `"unprobed"` for this agent, say so. `/program-onboard`, step 1, fixes it.
 5. Read `BUILD-STATE.md`. If a step is unchecked, name it.
@@ -33,7 +33,7 @@ triggers: [start of a session, after a compaction, where were we, what needs my 
 
 | Gate | Pass when |
 |---|---|
-| `checks_run` | All four commands in steps 1 and 2 ran, and each non-zero exit is reported |
+| `checks_run` | All five commands in steps 1 and 2 ran, and each non-zero exit is reported |
 
 ## Output
 

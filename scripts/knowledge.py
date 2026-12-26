@@ -3,6 +3,8 @@
 
   python3 scripts/knowledge.py build --program my-program          rebuild its pages (every skill run does this)
   python3 scripts/knowledge.py search "sandbox quota"              every program, or one with --program
+  python3 scripts/knowledge.py search --owner "Asha" --open --due-by 2026-07-01
+  python3 scripts/knowledge.py index --check                       the search index holds exactly what the files hold
   python3 scripts/knowledge.py note --program my-program --summary "Stopped at the vendor question" --open-work "Call the vendor"
   python3 scripts/knowledge.py check --program my-program          links resolve and every page has a type
 
@@ -14,29 +16,23 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import math
 import re
 import sys
-from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import common  # noqa: E402
 import program_types  # noqa: E402
+import search_index  # noqa: E402
+from search_index import one_line, split, words  # noqa: E402
 
 OKF, MAKER = "0.3", "program-os/1.0"
 OWN_KEYS = ("type", "title", "description", "tags", "status", "stale_after", "sources", "generated", "x-content", "okf_version")
 SHOWN, LOG_ENTRIES, ROWS = 10, 100, 60
 SAMPLE = "fixture"
-LEDGERS = ("raid", "decisions", "actions", "dependencies", "open-work", "sessions")
-PAGES = ("status", "memos", "knowledge/notes")
 
 
 # ---------- pages ----------
-
-def one_line(value):
-    return re.sub(r"\s+", " ", str(value or "")).strip()
-
 
 def md(value):
     """Text from a tracker, a meeting or a person, made safe to put inside a page."""
@@ -44,22 +40,6 @@ def md(value):
     for a, b in (("<", "&lt;"), ("[", "&#91;"), ("]", "&#93;"), ("|", "&#124;"), ("`", "&#96;")):
         text = text.replace(a, b)
     return text
-
-
-def split(text):
-    """({key: raw lines}, body). A header value may run over several lines."""
-    m = re.match(r"---\n(.*?)\n?---\n", text, re.S)
-    if not m:
-        return {}, text
-    head, key = {}, None
-    for line in m.group(1).split("\n"):
-        k = re.match(r"([\w-]+):", line)
-        if k:
-            key = k.group(1)
-            head[key] = line
-        elif key:
-            head[key] += "\n" + line
-    return head, text[m.end():]
 
 
 def value(head, key):
@@ -350,80 +330,34 @@ def check(slug):
 
 # ---------- search ----------
 
-def words(text):
-    out = []
-    for w in re.findall(r"[^\W_]+-\d+|[^\W_]+", text.lower()):
-        out.append(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w)
-    return out
-
-
-def record_doc(path, r, label=""):
-    main = next((one_line(r[k]) for k in ("title", "decision", "text", "fact", "what_happened", "summary") if r.get(k)), "")
-    rest = " ".join(one_line(v) for k, v in r.items() if isinstance(v, (str, list)) and v and v != r.get("id") and not k.startswith("_")
-                    and k not in ("status", "roam", "type", "skill", "program", "updated", "date", "category", "gate_result", "outputs"))
-    state = ", ".join(x for x in (r.get("type") or r.get("category") or "", "archived" if r.get("status") == "archived" else r.get("roam") or r.get("status") or "",
-                                  (r.get("updated") or r.get("date") or r.get("raised_date") or "")[:10]) if x)
-    return {"where": "%s %s" % (common.rel(path), r.get("id") or label), "id": r.get("id", ""), "state": state, "text": main + ". " + rest, "main": main}
-
-
-def documents(slugs, everywhere):
-    """(documents, {place: how many records}) for the programs named, and the lessons that apply to them."""
-    docs, places = [], Counter()
-
-    def ledger(path, keep=lambda r: True):
-        recs = common.read_jsonl(path)
-        recs = common.last_per_id([r for r in recs if r.get("id")]) + [r for r in recs if not r.get("id")]
-        found = [record_doc(path, r, (r.get("date") or "")[:10]) for r in recs if keep(r)]
-        places[path.stem] += len(found)
-        docs.extend(found)
-    for slug in slugs:
-        prog = common.program_dir(slug)
-        for name in LEDGERS + ("memory/learnings", "memory/failures"):
-            ledger(prog / (name + ".jsonl"))
-        for name in ("charter.json", "stakeholders.json"):
-            if (prog / name).exists():
-                data = common.load_json(prog / name)
-                places[name.split(".")[0]] += 1
-                docs.append({"where": common.rel(prog / name), "id": "", "state": "", "main": "", "text": re.sub(r'[{}"\[\]]+', " ", json.dumps(data, ensure_ascii=False))})
-        for d in PAGES:
-            places[d.split("/")[-1]] += 0
-            for p in sorted((prog / d).glob("*.md")):
-                places[d.split("/")[-1]] += 1
-                text = split(p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n"))
-                offset = len(p.read_text(encoding="utf-8", errors="replace").split("\n")) - len(text[1].split("\n"))
-                start, lines = 0, text[1].split("\n")
-                cuts = [0] + [n for n, l in enumerate(lines) if n and re.match(r"#{1,4} ", l)] + [len(lines)]
-                for start, end in zip(cuts, cuts[1:]):
-                    part = "\n".join(lines[start:end])
-                    if part.strip():
-                        docs.append({"where": "%s:%d" % (common.rel(p), start + offset + 1), "id": "", "state": "", "main": lines[start].lstrip("# "), "text": part})
-    for path in (common.PRIVATE / "learnings.jsonl", common.ROOT / "memory/learnings.jsonl", common.ROOT / "memory/failures.jsonl"):
-        ledger(path, lambda r: everywhere or (r.get("program") or slugs[0]) in slugs)
-    return docs, places
-
-
-def search(query, slugs, everywhere):
-    """(hits, places): BM25, with the main line of a record counted twice and an exact id first."""
-    docs, places = documents(slugs, everywhere)
-    want = list(dict.fromkeys(words(query)))
-    if not want:
-        raise common.CheckError("give at least one word to search for")
-    bags = [Counter(words(d["text"]) + words(d["main"]) + words(d["id"])) for d in docs]
-    sizes = [sum(b.values()) for b in bags]
-    mean, hits = (sum(sizes) / len(sizes) or 1) if sizes else 1, []
-    idf = {w: math.log(1 + (len(docs) - n + 0.5) / (n + 0.5)) for w in want for n in [sum(w in b for b in bags)]}
-    for d, bag, size in zip(docs, bags, sizes):
-        score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (0.25 + 0.75 * size / mean)) for w in want if bag[w])
-        if score:
-            hits.append((score + 100 * (d["id"].lower() in want), d))
-    return [d for _, d in sorted(hits, key=lambda h: (-h[0], h[1]["where"]))], places
-
-
 def snippet(text, want):
     text = one_line(text)
     at = next((m.start() for m in re.finditer(r"[^\W_]+-\d+|[^\W_]+", text) if words(m.group(0))[0] in want), 0)
     start = max(0, at - 60)
     return ("…" if start else "") + text[start:start + 180] + ("…" if start + 180 < len(text) else "")
+
+
+def show_matches(args):
+    filters = {"kind": args.kind, "owner": args.owner, "due_by": args.due_by and common.parse_date(args.due_by).isoformat(), "open_only": args.open}
+    asked = " ".join(["\"%s\"" % args.query] * bool(args.query) + ["%s %s" % (k.replace("_", " "), v) for k, v in filters.items() if v and v is not True] + ["still open"] * args.open)
+    if not words(args.query) and not any(filters.values()):
+        raise common.CheckError("give at least one word to search for, or a filter")
+    slugs = [args.program] if args.program else [p for p in common.programs() if p != SAMPLE]
+    found = search_index.search(args.query, slugs, not args.program, args.history, **filters) if slugs else search_index.Found([], {}, 0)
+    if found.problem:
+        print("The index could not be used (%s), so the files were read instead." % found.problem, file=sys.stderr)
+    if not found.hits:
+        looked = ", ".join("%s (%d record%s)" % (k, n, "" if n == 1 else "s") for k, n in sorted(found.places.items()))
+        print("no match for %s in %s: %s\nThe trackers, mail and chat were not searched." % (asked, ", ".join(slugs) or "any program (there is none yet)", looked))
+    else:
+        print("%d of %d matches for %s. Open the source before you rely on one." % (min(args.limit, len(found.hits)), len(found.hits), asked))
+    for d in found.hits[:args.limit]:
+        who = " (%s, %s)" % (d["owner"] or "NOBODY", "due " + d["due"] if d["due"] else "no date") if any(filters.values()) and d["owner"] is not None else ""
+        print("- %s%s%s: %s" % (d["where"], " [%s]" % d["state"] if d["state"] else "", who, snippet(d["text"], words(args.query))))
+    if found.older:
+        print("%d older version%s of a changed record also match%s; add --history to see %s." % (
+            found.older, "" if found.older == 1 else "s", "es" if found.older == 1 else "", "it" if found.older == 1 else "them"))
+    return 0
 
 
 def main():
@@ -437,21 +371,31 @@ def main():
             p.add_argument("--open-work", action="append", default=[], help="something left to do; repeat for more")
             p.add_argument("--close", action="append", default=[], metavar="W-NNN", help="an open item that is finished")
     s = sub.add_parser("search", help="find records, reports and lessons")
-    s.add_argument("query")
+    s.add_argument("query", nargs="?", default="", help="words, or an id; may be left out when a filter is given")
     s.add_argument("--program", help="only this program (default: all but the sample)")
     s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--kind", default="", choices=["risk", "issue", "assumption"] + sorted(search_index.KINDS.values()))
+    s.add_argument("--owner", default="", help="part of a name, or none for records with nobody")
+    s.add_argument("--due-by", default="", metavar="DATE", help="due on or before this date")
+    s.add_argument("--open", action="store_true", help="only risks, actions, dependencies and work that are still open")
+    s.add_argument("--history", action="store_true", help="also older versions of a record that has changed")
+    i = sub.add_parser("index", help="bring the search index up to date; every search does this by itself")
+    i.add_argument("--check", action="store_true", help="compare the index with every file")
+    i.add_argument("--rebuild", action="store_true", help="throw the index away and make it again")
     args = ap.parse_args()
     if args.cmd == "search":
-        slugs = [args.program] if args.program else [p for p in common.programs() if p != SAMPLE]
-        hits, places = search(args.query, slugs, not args.program) if slugs else ([], {})
-        looked = ", ".join("%s (%d record%s)" % (k, n, "" if n == 1 else "s") for k, n in sorted(places.items()))
-        if not hits:
-            print('no match for "%s" in %s: %s\nThe trackers, mail and chat were not searched.' % (args.query, ", ".join(slugs) or "any program (there is none yet)", looked))
-            return 0
-        print('%d of %d matches for "%s". Open the source before you rely on one.' % (min(args.limit, len(hits)), len(hits), args.query))
-        for d in hits[:args.limit]:
-            print("- %s%s: %s" % (d["where"], " [%s]" % d["state"] if d["state"] else "", snippet(d["text"], words(args.query))))
-        return 0
+        return show_matches(args)
+    if args.cmd == "index":
+        if args.rebuild:
+            search_index.forget()
+        done = search_index.sync(common.programs())
+        bad = search_index.compare() if args.check else []
+        for x in bad[:20]:
+            print(x, file=sys.stderr)
+        print("search index: %d written, %d removed%s" % (done.written, done.removed, ", %d problems" % len(bad) if args.check else ""))
+        if bad:
+            print("run python3 scripts/knowledge.py index --rebuild", file=sys.stderr)
+        return 1 if bad else 0
     if args.cmd == "check":
         bad = check(args.program)
         for x in bad:

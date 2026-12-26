@@ -122,13 +122,26 @@ left off, one page per risk and decision, people, the system map, lessons and a 
 
 - **To resume:** `/session-boot`, or `python3 scripts/briefing.py --program my-program`.
 - **To find something:** `python3 scripts/knowledge.py search "sandbox quota"` looks in every program's records, reports,
-  notes and lessons. If nothing matches, it lists where it looked.
+  notes and lessons. If nothing matches, it lists where it looked. Filter with `--kind`, `--owner`, `--due-by` and
+  `--open`, for example `search --owner Asha --open --due-by 2026-07-01`. `--history` adds older versions of a record.
 - **To stop half way:** ask the agent to save where you are. In Copilot a hook also asks it to. In both agents, a short
   chat that changed no program file and ran no skill is not saved unless you ask.
 - **Your own pages** go in `knowledge/notes/`. If you edit a generated page, your version is moved there, not lost.
 
 The pages follow the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) 0.3, so other
 tools can read them. They are a copy: the ledgers stay the record, and private lessons are left out.
+
+### The search index
+
+Search keeps a SQLite copy of the files in `.index/`, which git ignores. SQLite comes with Python, so there is nothing to
+install. The files stay the record: every search first re-reads whatever changed, including your own edits and a
+`git pull`. If the code that reads the files changes, the index rebuilds itself. If the index is damaged it is made
+again, and if it is locked the files are read instead. You can delete `.index/` at any time.
+
+Search matches words, not meaning. On 32 questions about the sample program, `search_eval.py` finds the right record in the
+top five for all 13 that use its id or its words, 4 of 5 asked as full questions, and only 3 of 14 asked in other words. So
+if a search finds nothing useful, try the words the record would use. To measure your own program, write
+`programs/<slug>/search-questions.json` in the same form as `fixtures/search-questions.json`.
 
 ## How it learns from you
 
@@ -179,6 +192,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 | Script | What it does | Example |
 |---|---|---|
 | `knowledge.py` | Builds each program's pages, searches everything, and saves where you stopped | `python3 scripts/knowledge.py search "quota" --program fixture` |
+| `search_eval.py` | How often search finds the right record, on questions with known answers | `python3 scripts/search_eval.py` |
 | `learn.py` | Remembers what you say, notices what you repeat, suggests what to change | `python3 scripts/learn.py suggest` |
 | `briefing.py` | What needs attention now, in under 40 lines | `python3 scripts/briefing.py` |
 | `program_types.py` | Questions, usual risks and definition of done for each kind of program, and what is still open | `python3 scripts/program_types.py check --program my-program` |

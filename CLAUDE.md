@@ -24,6 +24,7 @@ To pick a program up again: `python3 scripts/briefing.py --program <slug>`. In p
 each thing left to do and `--close W-NNN` for each one finished. Outside a skill, save at once when I decide something,
 change topic or stop: `python3 scripts/knowledge.py note --program <slug> --summary '<where we are>' --open-work '<item>'`.
 Before you say that something was never discussed or decided, run `python3 scripts/knowledge.py search '<words>'`.
+It matches words, not meaning, so search again with other words for the same thing.
 
 To remember something I tell you (S8), at any time: `python3 scripts/learn.py save --category <category>
 --fact '<fact>'`, plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this

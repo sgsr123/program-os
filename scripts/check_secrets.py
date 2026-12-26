@@ -49,7 +49,7 @@ def is_env_file(path):
 
 def is_private(path):
     parts = Path(path).as_posix().split("/")
-    return parts[:2] == ["memory", "private"] or (parts[0] == "programs" and len(parts) > 2 and parts[1] not in SHARED_PROGRAMS)
+    return parts[0] == ".index" or parts[:2] == ["memory", "private"] or (parts[0] == "programs" and len(parts) > 2 and parts[1] not in SHARED_PROGRAMS)
 
 
 def real_program_patterns():

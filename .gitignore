@@ -3,6 +3,7 @@ programs/*
 !programs/fixture/
 programs/*/cache/
 memory/private/
+.index/
 .env
 .env.*
 !.env.example
