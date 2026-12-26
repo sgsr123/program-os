@@ -14,6 +14,7 @@ import forecast_score  # noqa: E402
 import freshness_check  # noqa: E402
 import learn  # noqa: E402
 import outbox  # noqa: E402
+import program_types  # noqa: E402
 import raid_check  # noqa: E402
 
 SHOW = 3          # examples per heading
@@ -57,6 +58,13 @@ def program_lines(slug, cal):
         fr = freshness_check.freshness(slug)
         if fr["stale"]:
             lines.append("- STALE charter: last reviewed %s; confirm or refresh before reporting" % (fr["last_reviewed"] or "never"))
+        try:
+            kind = program_types.check(slug)
+            if kind["risks_not_considered"] or kind["questions_unanswered"]:
+                lines.append("- %s: %d usual risks not considered, %d starting questions unanswered" % (
+                    ", ".join(kind["types"]), len(kind["risks_not_considered"]), len(kind["questions_unanswered"])))
+        except common.CheckError as e:
+            lines.append("- %s" % e)
     else:
         lines.append("- no charter yet; run /program-onboard")
     if len(lines) == 1:

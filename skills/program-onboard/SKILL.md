@@ -21,14 +21,19 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
    the exact names, and read each tool's description. Put every tool that writes into `deny_tools`
    in `config/outward-tools.json`, with `"judged_by": "description"` or `"name"`. Never add a tool
    you did not find.
-2. **Ask everything in one message**, with a default for each: goal; measurable outcomes; the
+2. **Pick the kind of program first.** Run `python3 scripts/program_types.py list`. If what I said makes it clear, name
+   the type or types and go on; if not, ask only that. Then run `python3 scripts/program_types.py ask --types <types>`.
+3. **Ask everything else in one message**, with a default for each: the questions for that kind of program, in its words,
+   leaving out any I have already answered; goal; measurable outcomes; the
    tracker query that defines the program; epics and labels in scope; teams; audiences; definition
    of done; committed finish date; which systems hold the tracker, code and deploys; closed epics
    with planned and actual dates (for the backtest). Write people into `programs/<slug>/stakeholders.json`,
    which git ignores, never into `network/stakeholders.json`.
-3. **Make the definition of done checkable.** Allowed entries: `merge`, `deploy:<env>`, `accept`.
-   If the answer is anything else ("QA is happy"), ask what record would prove it.
-4. **Connect each source.** Make one read-only call, save a sample in
+4. **Make the definition of done checkable.** Allowed entries: `merge`, `deploy:<env>`, `accept`.
+   If the answer is anything else ("QA is happy"), ask what record would prove it. Start from the
+   `definition_of_done` that `ask` suggests. No adapter reads acceptances: for `accept`, agree who accepts, and record
+   each one in `ships.jsonl` with `kind: accept` and a link. Until then those items show as claimed or not covered.
+5. **Connect each source.** Make one read-only call, save a sample in
    `programs/<slug>/cache/samples/`, and write the source's entry in `config/sources.json` with a
    `pull` command. Pick the adapter:
    - With an API key: ask the person to copy `.env.example` to `.env` and fill it in themselves. Never ask for a
@@ -42,21 +47,24 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
    - Anything else: `scripts/sources/csv_import.py`.
    - Merges and deploys: `scripts/sources/ships_git.py`.
    A source you cannot reach stays in the file with `"reachable": false` and the reason in `gap`.
-5. **Write `programs/<slug>/charter.json`**, with `_freshness.last_reviewed` set to today.
-6. **Pull**, using each source's `pull` command. An unmapped status stops the pull: ask which
+6. **Write `programs/<slug>/charter.json`**, with `_freshness.last_reviewed` set to today. Add `types`, and
+   `type_answers` as `{question id: my answer}`. Leave out a question I did not answer: never fill it in for me.
+7. **Pull**, using each source's `pull` command. An unmapped status stops the pull: ask which
    category it belongs to and add it to `config/status-map.json`. Use `--quarantine-unmapped` only
    when nobody can answer now.
-7. **Prove the scope.** Run `python3 scripts/status_pack.py --program <slug>` and read `scope`.
+8. **Prove the scope.** Run `python3 scripts/status_pack.py --program <slug>` and read `scope`.
    Show the issues that epics, labels or links alone would have missed, and ask whether they belong.
-8. **Take the baseline**: `{date, committed_finish, scope_count}`, with `scope_count` from the pack.
+9. **Take the baseline**: `{date, committed_finish, scope_count}`, with `scope_count` from the pack.
    Set it once. If the commitment changes later, record a decision; do not edit the baseline quietly.
-9. Add the program to `portfolio/portfolio.json`. If closed epics were given, write
+10. Add the program to `portfolio/portfolio.json`. If closed epics were given, write
    `programs/<slug>/closed-epics.json` and run
    `python3 scripts/backtest.py --program <slug> --epics programs/<slug>/closed-epics.json`.
-10. If I have local clones of the code or an architecture diagram, offer `/system-map`.
+11. Run `python3 scripts/program_types.py check --program <slug>`. Show the usual risks for this kind of program as
+    prompts, and offer `/premortem` to go through them. Log none of them here.
+12. If I have local clones of the code or an architecture diagram, offer `/system-map`.
 
 On fixtures: `fixtures/charter.json` holds the interview answers, and
-`python3 scripts/make_fixtures.py --install` does steps 4 to 6.
+`python3 scripts/make_fixtures.py --install` does steps 5 to 7.
 
 ## Gates
 
@@ -69,7 +77,7 @@ On fixtures: `fixtures/charter.json` holds the interview answers, and
 ## Output
 
 `programs/<slug>/memos/<snapshot date>-program-onboard.md`: the grounding line from the pack;
-`Audience:`; the decision (is this charter right?); goal and outcomes; scope with counts; the source
+`Audience:`; the decision (is this charter right?); the kind of program, with the questions still unanswered; goal and outcomes; scope with counts; the source
 table with gaps; the baseline; `## Not covered`.
 
 ## Post-flight

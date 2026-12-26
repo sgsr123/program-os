@@ -83,6 +83,14 @@ def command_writes(command):
                               r"|\bgh\s+(pr|issue)\s+(create|merge|comment|review|edit|close)", command))
 
 
+def reason(tool, command):
+    return (
+        "This would change something outside the repo, and no approved outbox entry covers it. Run: python3 scripts/outbox.py propose "
+        "--tool %s --target <where> --summary <what> --payload <exact %s>. Show it to me. After I say yes, run outbox.py approve <id>, "
+        "make this call, then outbox.py executed <id>. If the tool only reads, add its exact name to allow_tools in "
+        "config/outward-tools.json." % (tool, "command" if command else "content"))
+
+
 def main(event):
     import common
     import outbox
@@ -97,11 +105,8 @@ def main(event):
         return 0
     if outbox.approval_for(tool, command, cfg.get("approval_minutes", 30)):
         return 0
-    return hooklib.block(
-        "This would change something outside the repo, and no approved outbox entry covers it. Run: python3 scripts/outbox.py propose "
-        "--tool %s --target <where> --summary <what> --payload <exact %s>. Show it to me. After I say yes, run outbox.py approve <id>, "
-        "make this call, then outbox.py executed <id>. If the tool only reads, add its exact name to allow_tools in "
-        "config/outward-tools.json." % (tool, "command" if command else "content"))
+    return hooklib.block(reason(tool, command))
 
 
-hooklib.run(main)
+if __name__ == "__main__":
+    hooklib.run(main)

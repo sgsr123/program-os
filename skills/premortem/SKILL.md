@@ -21,11 +21,13 @@ triggers: [premortem, how could this fail, milestone kickoff, start of a release
 1. State the scene: "It is three months later and this milestone failed. Why?"
 2. Write causes from three directions: what the data already shows (the pack), what has gone wrong
    before (`failures.jsonl`), and what no system would show (people, vendors, decisions). If people are
-   available, ask them first, before they see your list.
+   available, ask them first, before they see your list. After that, run
+   `python3 scripts/program_types.py check --program <slug>` and use `risks_not_considered` to find what everyone missed.
 3. Drop causes that the RAID log already holds. Name the item that covers each.
 4. Keep at most seven. For each: the cause, a trigger someone could observe, the date to look, an owner
    from the stakeholder files, impact and likelihood.
-5. Append each as a RAID record with `roam: open` and `source: "premortem <date>"`:
+5. Append each as a RAID record with `roam: open` and `source: "premortem <date>"`. If it came from a usual risk, add its
+   id: `"premortem <date>; program type: <risk id>"`. If I say one does not apply, put my reason in the charter's `ruled_out`:
    `python3 scripts/lib/common.py append programs/<slug>/raid.jsonl '<json>' --id-prefix R`.
    A cause with no observable trigger is not logged. Rewrite it or drop it.
 6. Name the one action that would remove the most risk this week.

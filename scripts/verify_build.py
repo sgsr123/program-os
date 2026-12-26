@@ -33,8 +33,9 @@ SKILLS = ["program-onboard", "status-trueup", "forecast", "raid-review", "depend
           "premortem", "retro-to-memory", "session-boot", "system-map"]
 PATHS = """RULES.md CLAUDE.md README.md BUILD-STATE.md .gitignore .env.example .claude/settings.json .github/copilot-instructions.md .vscode/tasks.json
 hooks/claude/session_start.py hooks/claude/guard_jsonl.py hooks/claude/outward_guard.py hooks/claude/verify_grounding.py hooks/git/pre-commit
+.github/hooks/program-os.json hooks/copilot/copilotlib.py hooks/copilot/session_start.py hooks/copilot/guard.py hooks/copilot/turn_end.py
 identity/operating-principles.md identity/voice.md config/sources.json config/status-map.json config/calendar.json
-config/outward-tools.json config/skills.json portfolio/portfolio.json network/stakeholders.json
+config/outward-tools.json config/skills.json config/program-types.json portfolio/portfolio.json network/stakeholders.json
 memory/learnings.jsonl memory/failures.jsonl memory/heuristics.json operations/session-state.json operations/gate-results.jsonl
 operations/skill-usage.jsonl operations/feedback.jsonl operations/audit-log.jsonl operations/outbox.jsonl
 programs/fixture/charter.json programs/fixture/raid.jsonl programs/fixture/decisions.jsonl programs/fixture/actions.jsonl

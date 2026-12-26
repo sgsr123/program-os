@@ -8,4 +8,5 @@ def main(event):
     print("\n".join(briefing.build()))
 
 
-hooklib.run(main)
+if __name__ == "__main__":
+    hooklib.run(main)

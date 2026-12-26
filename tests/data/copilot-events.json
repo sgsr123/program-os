@@ -1,0 +1,724 @@
+{
+ "_doc": "Real Copilot hook events, captured 2026-12-25 from the Copilot runtime 1.0.114 inside VS Code 1.148.0, running offline against a stand-in model. Paths and ids are replaced. tests/test_copilot_hooks.py reads this.",
+ "events": [
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253183676,
+    "cwd": "/repo",
+    "toolCallId": "c1",
+    "toolName": "view",
+    "toolArgs": {
+     "path": "/repo/skills/status-trueup/SKILL.md"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253183747,
+    "cwd": "/repo",
+    "toolCallId": "c2",
+    "toolName": "create",
+    "toolArgs": {
+     "path": "/repo/memory/learnings.jsonl",
+     "file_text": "x"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253183857,
+    "cwd": "/repo",
+    "toolCallId": "c3",
+    "toolName": "edit",
+    "toolArgs": {
+     "path": "/repo/memory/learnings.jsonl",
+     "old_str": "a",
+     "new_str": "b"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253183973,
+    "cwd": "/repo",
+    "toolCallId": "c4",
+    "toolName": "bash",
+    "toolArgs": {
+     "command": "echo hi",
+     "description": "x"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253184119,
+    "cwd": "/repo",
+    "toolCallId": "c5",
+    "toolName": "bash",
+    "toolArgs": {
+     "command": "false",
+     "description": "x"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253184246,
+    "cwd": "/repo",
+    "toolCallId": "c6",
+    "toolName": "tracker-create_issue",
+    "toolArgs": {
+     "title": "t"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253184320,
+    "cwd": "/repo",
+    "toolCallId": "c7",
+    "toolName": "tracker-get_issue",
+    "toolArgs": {
+     "title": "t"
+    }
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253184389,
+    "cwd": "/repo",
+    "toolCallId": "c8",
+    "toolName": "skill",
+    "toolArgs": {
+     "skill": "status-trueup"
+    }
+   }
+  },
+  {
+   "event": "agentStop",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253184460,
+    "cwd": "/repo",
+    "transcriptPath": "/copilot/cop/session-state/e4bf0488-0e68-483b-853c-5f3dd2f6fb8c/events.jsonl",
+    "stopReason": "end_turn",
+    "stop_hook_active": false
+   }
+  },
+  {
+   "event": "preToolUse",
+   "input": {
+    "sessionId": "id",
+    "timestamp": 1798253185371,
+    "cwd": "/repo",
+    "toolCallId": "c1",
+    "toolName": "apply_patch",
+    "toolArgs": "*** Begin Patch\n*** Update File: /repo/memory/learnings.jsonl\n@@\n-a\n+b\n*** End Patch\n"
+   }
+  }
+ ],
+ "transcript": [
+  {
+   "type": "user.message",
+   "data": {
+    "content": "/status-trueup",
+    "hasSubmittedTask": true,
+    "messageId": "id",
+    "supportedNativeDocumentMimeTypes": [],
+    "delivery": "idle",
+    "interactionId": "id",
+    "turnId": "0",
+    "parentAgentTaskId": "id"
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c1",
+      "name": "view",
+      "arguments": {
+       "path": "/repo/skills/status-trueup/SKILL.md"
+      },
+      "type": "function",
+      "intentionSummary": "view the file at /repo/skills/status-trueup/SKILL.md.",
+      "toolTitle": "Viewing file"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "0",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c1",
+    "toolName": "view",
+    "arguments": {
+     "path": "/repo/skills/status-trueup/SKILL.md"
+    },
+    "turnId": "0",
+    "model": "fake",
+    "toolTitle": "Viewing file"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c1",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "0",
+    "rte": false,
+    "success": true,
+    "result": {
+     "content": "---\nname: status-trueup\ndescription: Evidence-backed program status for one audience. Use when asked for status, a weekly update, \"where are we\", \"are we on track\", or a RAG for a program.\nexecution_mode: standard\nside_effects: local\nquality_gates: [decision_named, every_done_has_evidence, denominator_stated, not_covered_listed, forecast_attached]\ntriggers: [status, weekly update, where are we, are we on track, RAG]\n---\n\n## Context to load\n\n- What I have told you before: `python3 scripts/learn.py recall --skill status-trueup --program <slug> --audience <audience>`. Apply it\n- `programs/<slug>/charter.json`, the latest file in `programs/<slug>/status/`\n- `identity/voice.md` (the row for this audience)\n- After step 3: `programs/<slug>/cache/<date>/status-pack.json`. No other data source.\n\n## Steps\n\n1. **Freshness.** Run `python3 scripts/freshness_check.py --program <slug>`. If it exits 1, stop and\n   offer: [A] the charter is still right (set `last_reviewed` to today), [B] refresh it now with\n   `/program-onboard`, [C] override. On [C], append to `operations/audit-log.jsonl`\n   (`date, action, target, reason, by`) and put `⚠️ CONTEXT UNVERIFIED` on every heading.\n2. **Pull.** For each id in the charter's `sources`, run that source's `pull` command from\n   `config/sources.json`. For a connector source, first call the tracker tool recorded there for\n   this agent, page to the end, and save the raw responses. If a pull fails, use the last snapshot\n   and say so in the first paragraph.\n3. **Analyse.** Run `python3 scripts/status_pack.py --program <slug>`.\n4. **Read what changed.** Compare with the last status file: dates, RAG, claimed items, new risks.\n5. **Choose the decision** this report serves: the one thing the audience can do that would change\n   the outcome most. Look at late blockers, claimed-done items and RAID items with no owner first.\n6. **Write** the file. Every number comes from the pack; do no arithmetic of your own. Count only\n   items labelled `done` as done, and call `claimed` items claimed, with their keys. The pack's\n   `rag.suggested` is a rule. You may report another colour if you say why in the same line.\n\n## Gates\n\n| Gate | Pass when |\n|---|---|\n| `decision_named` | The first section after the grounding line is one decision, with who decides and by when |\n| `every_done_has_evidence` | Items reported as done equal `evidence.counts.done`; every claimed item is named or counted as claimed |\n| `denominator_stated` | The text says how many of how many in-scope issues have full history |\n| `not_covered_listed` | `## Not covered` holds every entry of the pack's `not_covered` |\n| `forecast_attached` | P50, P85 and P95, the committed date, the odds of meeting it, the stability, and the forecast id appear |\n\n## Output\n\n`programs/<slug>/status/<snapshot date>-<audience>.md`:\n\n```markdown\n<grounding line from the pack>\n\n# <Program> status, <snapshot date>\n\nAudience: <audience>\nRAG: <green|amber|red> (<the reason, in one line>)\n\n## Decision needed\n## Forecast\n## What is done, and what is only claimed\n## Risks and blockers\n## Asks\n## Not covered\n```\n\n## Post-flight\n\n1. `python3 scripts/check_output.py <output file>`. Fix what fails.\n2. `python3 scripts/lib/common.py postflight --skill status-trueup --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`\n3. Save any correction, decision or preference that a fresh session would need (S8):\n   `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`\n   when it applies only there.\n4. In chat, start with the grounding line, then give the path and three lines at most.\n",
+     "detailedContent": "\ndiff --git a/repo/skills/status-trueup/SKILL.md b/repo/skills/status-trueup/SKILL.md\nindex 0000000..0000000 100644\n--- a/repo/skills/status-trueup/SKILL.md\n+++ b/repo/skills/status-trueup/SKILL.md\n@@ -1,73 +1,73 @@\n ---\n name: status-trueup\n description: Evidence-backed program status for one audience. Use when asked for status, a weekly update, \"where are we\", \"are we on track\", or a RAG for a program.\n execution_mode: standard\n side_effects: local\n quality_gates: [decision_named, every_done_has_evidence, denominator_stated, not_covered_listed, forecast_attached]\n triggers: [status, weekly update, where are we, are we on track, RAG]\n ---\n \n ## Context to load\n \n - What I have told you before: `python3 scripts/learn.py recall --skill status-trueup --program <slug> --audience <audience>`. Apply it\n - `programs/<slug>/charter.json`, the latest file in `programs/<slug>/status/`\n - `identity/voice.md` (the row for this audience)\n - After step 3: `programs/<slug>/cache/<date>/status-pack.json`. No other data source.\n \n ## Steps\n \n 1. **Freshness.** Run `python3 scripts/freshness_check.py --program <slug>`. If it exits 1, stop and\n    offer: [A] the charter is still right (set `last_reviewed` to today), [B] refresh it now with\n    `/program-onboard`, [C] override. On [C], append to `operations/audit-log.jsonl`\n    (`date, action, target, reason, by`) and put `⚠️ CONTEXT UNVERIFIED` on every heading.\n 2. **Pull.** For each id in the charter's `sources`, run that source's `pull` command from\n    `config/sources.json`. For a connector source, first call the tracker tool recorded there for\n    this agent, page to the end, and save the raw responses. If a pull fails, use the last snapshot\n    and say so in the first paragraph.\n 3. **Analyse.** Run `python3 scripts/status_pack.py --program <slug>`.\n 4. **Read what changed.** Compare with the last status file: dates, RAG, claimed items, new risks.\n 5. **Choose the decision** this report serves: the one thing the audience can do that would change\n    the outcome most. Look at late blockers, claimed-done items and RAID items with no owner first.\n 6. **Write** the file. Every number comes from the pack; do no arithmetic of your own. Count only\n    items labelled `done` as done, and call `claimed` items claimed, with their keys. The pack's\n    `rag.suggested` is a rule. You may report another colour if you say why in the same line.\n \n ## Gates\n \n | Gate | Pass when |\n |---|---|\n | `decision_named` | The first section after the grounding line is one decision, with who decides and by when |\n | `every_done_has_evidence` | Items reported as done equal `evidence.counts.done`; every claimed item is named or counted as claimed |\n | `denominator_stated` | The text says how many of how many in-scope issues have full history |\n | `not_covered_listed` | `## Not covered` holds every entry of the pack's `not_covered` |\n | `forecast_attached` | P50, P85 and P95, the committed date, the odds of meeting it, the stability, and the forecast id appear |\n \n ## Output\n \n `programs/<slug>/status/<snapshot date>-<audience>.md`:\n \n ```markdown\n <grounding line from the pack>\n \n # <Program> status, <snapshot date>\n \n Audience: <audience>\n RAG: <green|amber|red> (<the reason, in one line>)\n \n ## Decision needed\n ## Forecast\n ## What is done, and what is only claimed\n ## Risks and blockers\n ## Asks\n ## Not covered\n ```\n \n ## Post-flight\n \n 1. `python3 scripts/check_output.py <output file>`. Fix what fails.\n 2. `python3 scripts/lib/common.py postflight --skill status-trueup --program <slug> --output <output file> --gates '<json>' --summary '<one line>'`\n 3. Save any correction, decision or preference that a fresh session would need (S8):\n    `python3 scripts/learn.py save --category <category> --fact '<fact>'`, with `--skill`, `--program` or `--audience`\n    when it applies only there.\n 4. In chat, start with the grounding line, then give the path and three lines at most.\n \n"
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c2",
+      "name": "create",
+      "arguments": {
+       "path": "/repo/memory/learnings.jsonl",
+       "file_text": "x"
+      },
+      "type": "function",
+      "intentionSummary": "create a new file at /repo/memory/learnings.jsonl.",
+      "toolTitle": "Creating file"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "1",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c2",
+    "toolName": "create",
+    "arguments": {
+     "path": "/repo/memory/learnings.jsonl",
+     "file_text": "x"
+    },
+    "turnId": "1",
+    "model": "fake",
+    "toolTitle": "Creating file"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c2",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "1",
+    "rte": false,
+    "success": false,
+    "error": {
+     "message": "Path already exists",
+     "code": "failure"
+    },
+    "result": {
+     "content": "Path /repo/memory/learnings.jsonl already exists as a file. Use `view` to check contents then edit it."
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c3",
+      "name": "edit",
+      "arguments": {
+       "path": "/repo/memory/learnings.jsonl",
+       "old_str": "a",
+       "new_str": "b"
+      },
+      "type": "function",
+      "intentionSummary": "edit the file at /repo/memory/learnings.jsonl.",
+      "toolTitle": "Editing file"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "2",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c3",
+    "toolName": "edit",
+    "arguments": {
+     "path": "/repo/memory/learnings.jsonl",
+     "old_str": "a",
+     "new_str": "b"
+    },
+    "turnId": "2",
+    "model": "fake",
+    "toolTitle": "Editing file"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c3",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "2",
+    "rte": false,
+    "success": false,
+    "error": {
+     "message": "Multiple matches found",
+     "code": "failure"
+    },
+    "result": {
+     "content": "Ambiguous match for old_str in /repo/memory/learnings.jsonl: pattern starting with \"a\" matched at lines 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1. No changes made; try again with a more specific old_str."
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c4",
+      "name": "bash",
+      "arguments": {
+       "command": "echo hi",
+       "description": "x"
+      },
+      "type": "function",
+      "intentionSummary": "x",
+      "toolTitle": "Running command"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "3",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c4",
+    "toolName": "bash",
+    "arguments": {
+     "command": "echo hi",
+     "description": "x"
+    },
+    "turnId": "3",
+    "model": "fake",
+    "toolTitle": "Running command",
+    "shellToolInfo": {
+     "possiblePaths": [],
+     "hasWriteFileRedirection": false
+    }
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c4",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "3",
+    "rte": false,
+    "shellExecution": {
+     "exitCode": 0
+    },
+    "success": true,
+    "result": {
+     "content": "hi\n<shellId: 0 completed with exit code 0>",
+     "structuredContent": {
+      "shellId": "0"
+     }
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c5",
+      "name": "bash",
+      "arguments": {
+       "command": "false",
+       "description": "x"
+      },
+      "type": "function",
+      "intentionSummary": "x",
+      "toolTitle": "Running command"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "4",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c5",
+    "toolName": "bash",
+    "arguments": {
+     "command": "false",
+     "description": "x"
+    },
+    "turnId": "4",
+    "model": "fake",
+    "toolTitle": "Running command",
+    "shellToolInfo": {
+     "possiblePaths": [],
+     "hasWriteFileRedirection": false
+    }
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c5",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "4",
+    "rte": false,
+    "shellExecution": {
+     "exitCode": 1
+    },
+    "success": true,
+    "result": {
+     "content": "\n<shellId: 1 completed with exit code 1>",
+     "structuredContent": {
+      "shellId": "1"
+     }
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c6",
+      "name": "tracker-create_issue",
+      "arguments": {
+       "title": "t"
+      },
+      "type": "function",
+      "toolTitle": "create_issue",
+      "mcpServerName": "tracker",
+      "mcpToolName": "create_issue"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "5",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c6",
+    "toolName": "tracker-create_issue",
+    "arguments": {
+     "title": "t"
+    },
+    "turnId": "5",
+    "model": "fake",
+    "toolTitle": "create_issue",
+    "mcpServerName": "tracker",
+    "mcpConfigServerName": "tracker",
+    "mcpTransport": "stdio",
+    "mcpConfigSource": "workspace",
+    "mcpToolName": "create_issue"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c6",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "5",
+    "rte": false,
+    "success": true,
+    "result": {
+     "content": "called"
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c7",
+      "name": "tracker-get_issue",
+      "arguments": {
+       "title": "t"
+      },
+      "type": "function",
+      "toolTitle": "get_issue",
+      "mcpServerName": "tracker",
+      "mcpToolName": "get_issue"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "6",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c7",
+    "toolName": "tracker-get_issue",
+    "arguments": {
+     "title": "t"
+    },
+    "turnId": "6",
+    "model": "fake",
+    "toolTitle": "get_issue",
+    "mcpServerName": "tracker",
+    "mcpConfigServerName": "tracker",
+    "mcpTransport": "stdio",
+    "mcpConfigSource": "workspace",
+    "mcpToolName": "get_issue"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c7",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "6",
+    "rte": false,
+    "success": true,
+    "result": {
+     "content": "called"
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c8",
+      "name": "skill",
+      "arguments": {
+       "skill": "status-trueup"
+      },
+      "type": "function",
+      "intentionSummary": "status-trueup"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "7",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c8",
+    "toolName": "skill",
+    "arguments": {
+     "skill": "status-trueup"
+    },
+    "turnId": "7",
+    "model": "fake"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c8",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "7",
+    "rte": false,
+    "success": true,
+    "result": {
+     "content": "Skill \"status-trueup\" loaded successfully. Follow the instructions in the skill context."
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "done 9",
+    "toolRequests": [],
+    "interactionId": "id",
+    "turnId": "8",
+    "rte": false
+   }
+  },
+  {
+   "type": "user.message",
+   "data": {
+    "content": "hello",
+    "hasSubmittedTask": true,
+    "messageId": "id",
+    "supportedNativeDocumentMimeTypes": [],
+    "delivery": "idle",
+    "interactionId": "id",
+    "turnId": "0",
+    "parentAgentTaskId": "id"
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "",
+    "toolRequests": [
+     {
+      "toolCallId": "c1",
+      "name": "apply_patch",
+      "arguments": "*** Begin Patch\n*** Update File: /repo/memory/learnings.jsonl\n@@\n-a\n+b\n*** End Patch\n",
+      "type": "custom",
+      "toolTitle": "Applying patch"
+     }
+    ],
+    "interactionId": "id",
+    "turnId": "0",
+    "rte": false
+   }
+  },
+  {
+   "type": "tool.execution_start",
+   "data": {
+    "toolCallId": "c1",
+    "toolName": "apply_patch",
+    "arguments": "*** Begin Patch\n*** Update File: /repo/memory/learnings.jsonl\n@@\n-a\n+b\n*** End Patch\n",
+    "turnId": "0",
+    "model": "fake",
+    "toolTitle": "Applying patch"
+   }
+  },
+  {
+   "type": "tool.execution_complete",
+   "data": {
+    "toolCallId": "c1",
+    "model": "fake",
+    "interactionId": "id",
+    "turnId": "0",
+    "rte": false,
+    "fileEdits": [
+     {
+      "path": "/repo/memory/learnings.jsonl",
+      "kind": "edit"
+     }
+    ],
+    "success": true,
+    "result": {
+     "content": "Modified 1 file(s): /repo/memory/learnings.jsonl",
+     "detailedContent": "\ndiff --git a/repo/memory/learnings.jsonl b/repo/memory/learnings.jsonl\nindex 0000000..0000000 100644\n--- a/repo/memory/learnings.jsonl\n+++ b/repo/memory/learnings.jsonl\n@@ -1,2 +1,2 @@\n-{\"_schema\": \"learning\", \"_version\": \"1\", \"_append_only\": true, \"_required\": [\"date\", \"category\", \"fact\"], \"_fields\": {\"date\": \"\", \"category\": \"correction|decision|preference|state-change|procedure\", \"fact\": \"\", \"why\": \"\", \"program\": \"\", \"status\": \"active|archived\"}}\n+{\"_schemb\": \"learning\", \"_version\": \"1\", \"_append_only\": true, \"_required\": [\"date\", \"category\", \"fact\"], \"_fields\": {\"date\": \"\", \"category\": \"correction|decision|preference|state-change|procedure\", \"fact\": \"\", \"why\": \"\", \"program\": \"\", \"status\": \"active|archived\"}}\n \n"
+    }
+   }
+  },
+  {
+   "type": "assistant.message",
+   "data": {
+    "messageId": "id",
+    "originatingMessageId": "id",
+    "model": "fake",
+    "content": "done 2",
+    "toolRequests": [],
+    "interactionId": "id",
+    "turnId": "1",
+    "rte": false
+   }
+  },
+  {
+   "type": "hook.start",
+   "data": {
+    "hookInvocationId": "h1",
+    "hookType": "agentStop",
+    "input": {
+     "sessionId": "id",
+     "transcriptPath": "/copilot/events.jsonl",
+     "stopReason": "end_turn",
+     "stop_hook_active": false,
+     "timestamp": 1798253347073,
+     "cwd": "/repo"
+    }
+   }
+  },
+  {
+   "type": "hook.end",
+   "data": {
+    "hookInvocationId": "h1",
+    "hookType": "agentStop",
+    "success": true,
+    "output": {}
+   }
+  }
+ ]
+}

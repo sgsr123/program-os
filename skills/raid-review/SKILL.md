@@ -25,12 +25,17 @@ triggers: [risks, RAID log, issues, what needs escalating, what are we worried a
 3. Look for risks the log does not have, in the pack: aging work (`flow.aging_wip`), unstable
    throughput (`forecast.stability`), late blockers and cycles (`dependencies`), claimed-done items
    (`evidence.claimed`). If `programs/<slug>/cache/system-map.json` exists, add its `proposed_risks`. Skip one that an existing item already covers.
+   Then run `python3 scripts/program_types.py check --program <slug>`. For each entry in `risks_not_considered`, look where
+   `look` says. Propose it only if you find something there, and quote what you found. The rest are questions for me, not risks.
 4. Write each proposal with a title, a trigger someone could observe, a trigger date, a due date and
    a proposed owner from the stakeholder files. Do not log a proposal until I accept it. Then append
    it: `python3 scripts/lib/common.py append programs/<slug>/raid.jsonl '<json>' --id-prefix R`.
    When I accept or turn one down, record it: `python3 scripts/learn.py choice --program <slug> --kind risk
    --item '<item>' --answer <accepted|rejected>`, where the item is one of: aging work, unstable team, late
    blocker, cycle, claimed done, other. For a risk from the code, use the `item` that `system_map.py` gave it.
+   For a usual risk, put `program type: <risk id>` in `source`. If I say it does not apply, put my reason in the charter:
+   `ruled_out: {"<risk id>": "<reason>"}`. If an item in the log already covers it, append that item again with the id
+   added to its `source`.
 5. To change an item, append a full record with the same `id`, the new `updated` time and
    `"_supersedes": "<UTC now>"`.
 6. "No risks" is a claim about the world. If you say it, name everywhere you looked (S3).
@@ -45,7 +50,7 @@ triggers: [risks, RAID log, issues, what needs escalating, what are we worried a
 
 `programs/<slug>/memos/<snapshot date>-raid-review.md`: grounding line; `Audience:`; the decision
 (who takes the unowned items, or what to escalate); items that break the gate; past trigger or due;
-proposed risks with the evidence for each; median lead time with its n; `## Not covered`.
+proposed risks with the evidence for each; usual risks nobody has considered yet; median lead time with its n; `## Not covered`.
 
 ## Post-flight
 

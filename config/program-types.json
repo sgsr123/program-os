@@ -1,0 +1,353 @@
+{
+  "_doc": "Kinds of program: starting questions, usual risks, and a suggested definition of done. Read by scripts/program_types.py. A charter may name more than one. These are prompts from general delivery practice, not measured rates: nothing here enters a risk log until someone accepts it. Edit freely; keep ids stable, because charters and RAID records refer to them.",
+  "types": {
+    "new-product": {
+      "when": "Something customers or users do not have yet",
+      "definition_of_done": [
+        "merge",
+        "deploy:prod"
+      ],
+      "done_note": "Shipping is not success. Put the usage target in the charter's outcomes, with a number and a date.",
+      "questions": [
+        {
+          "id": "new-product.first-users",
+          "ask": "Who uses it first, and on what date?",
+          "why": "Sets the first milestone and the audience that can accept it"
+        },
+        {
+          "id": "new-product.smallest-release",
+          "ask": "What is the smallest release worth shipping, and what is explicitly out?",
+          "why": "Sets the scope query and gives scope growth something to be measured against"
+        },
+        {
+          "id": "new-product.success-measure",
+          "ask": "What number shows it worked, and where will it be read?",
+          "why": "Goes into outcomes. An outcome with no source cannot be reported"
+        },
+        {
+          "id": "new-product.stop-rule",
+          "ask": "What result would make you stop or change direction, and who decides?",
+          "why": "Gives the steering committee a real choice"
+        },
+        {
+          "id": "new-product.launch-needs",
+          "ask": "What must be ready besides code: legal, pricing, support, documentation, sales?",
+          "why": "These rarely sit in the tracker, so nothing else will show them late"
+        }
+      ],
+      "risks": [
+        {
+          "id": "new-product.unproven-need",
+          "title": "People do not want it enough to change what they do",
+          "trigger": "The first test users stop using it within two weeks, or no test users are signed up a month before release",
+          "look": "Usage data and user interviews. The tracker cannot show this"
+        },
+        {
+          "id": "new-product.scope-growth",
+          "title": "Scope grows as fast as the team finishes it",
+          "trigger": "New items added in four weeks equal or exceed items finished",
+          "look": "flow in the status pack: arrivals against throughput"
+        },
+        {
+          "id": "new-product.launch-dependency",
+          "title": "The code is ready and the launch is not",
+          "trigger": "Legal, pricing or support has no named owner six weeks before release",
+          "look": "The answer to new-product.launch-needs, and actions.jsonl"
+        },
+        {
+          "id": "new-product.late-integration",
+          "title": "Parts first meet each other near the end",
+          "trigger": "No end-to-end path runs in a shared environment by the halfway date",
+          "look": "dependencies in the status pack, and deploy records"
+        },
+        {
+          "id": "new-product.no-measure",
+          "title": "It ships and nobody can say whether it worked",
+          "trigger": "The success number has no live source at release",
+          "look": "The charter's outcomes"
+        }
+      ]
+    },
+    "migration": {
+      "when": "Moving users, data or traffic from an old system to a new one",
+      "definition_of_done": [
+        "merge",
+        "deploy:prod",
+        "accept"
+      ],
+      "done_note": "A migrated item is done when the owner of the data or service accepts it, not when the new code is live. Track switching off the old system as work in scope.",
+      "questions": [
+        {
+          "id": "migration.cutover",
+          "ask": "Does it move all at once or in steps, and what is the unit of a step?",
+          "why": "Decides whether a forecast by step is possible"
+        },
+        {
+          "id": "migration.rollback",
+          "ask": "Until what point can you go back, and has going back been tried?",
+          "why": "The point of no return is a decision that belongs in decisions.jsonl"
+        },
+        {
+          "id": "migration.proof",
+          "ask": "How will you prove that data and behaviour match, and who accepts the result?",
+          "why": "Becomes the accept record in the definition of done"
+        },
+        {
+          "id": "migration.consumers",
+          "ask": "Who uses the old system today, and how do you know the list is complete?",
+          "why": "An unknown consumer is found at cutover. S3 applies: name where you looked"
+        },
+        {
+          "id": "migration.old-system-off",
+          "ask": "When is the old system switched off, and what does each extra month cost?",
+          "why": "The last step is the one most often dropped"
+        },
+        {
+          "id": "migration.freeze",
+          "ask": "When is change not allowed: peak season, year end, a contract date?",
+          "why": "Goes into config/calendar.json, so the forecast counts it"
+        }
+      ],
+      "risks": [
+        {
+          "id": "migration.unknown-consumer",
+          "title": "Something nobody listed still depends on the old system",
+          "trigger": "Traffic to the old system from a caller that is not on the list",
+          "look": "Access logs of the old system, and /system-map"
+        },
+        {
+          "id": "migration.data-mismatch",
+          "title": "Data differs after the move, and it is found late",
+          "trigger": "A reconciliation run shows differences nobody can explain, or none has run a month before cutover",
+          "look": "Reconciliation reports. The tracker cannot show this"
+        },
+        {
+          "id": "migration.untested-rollback",
+          "title": "Going back is planned but has never been tried",
+          "trigger": "No rehearsal on record two weeks before cutover",
+          "look": "ships.jsonl and the change records"
+        },
+        {
+          "id": "migration.long-tail",
+          "title": "The last few consumers take as long as all the others",
+          "trigger": "Migrated count is flat for three weeks with more than a tenth left",
+          "look": "flow in the status pack: throughput by week"
+        },
+        {
+          "id": "migration.two-systems",
+          "title": "Both systems run for longer than planned, and every change is made twice",
+          "trigger": "The switch-off date moves for the second time",
+          "look": "decisions.jsonl and the charter baseline"
+        }
+      ]
+    },
+    "platform": {
+      "when": "Shared services or tools that other teams build on",
+      "definition_of_done": [
+        "merge",
+        "deploy:prod",
+        "accept"
+      ],
+      "done_note": "Platform work is done when a team that uses it accepts it, not when it is available.",
+      "questions": [
+        {
+          "id": "platform.first-team",
+          "ask": "Which team adopts it first, and have they agreed to a date?",
+          "why": "A platform with no first user has no acceptance"
+        },
+        {
+          "id": "platform.today",
+          "ask": "What do teams use today, and why would they switch?",
+          "why": "If the honest answer is a mandate, name who gives it"
+        },
+        {
+          "id": "platform.contract",
+          "ask": "What do you promise: interface, availability, support hours, notice before a breaking change?",
+          "why": "Teams plan against this, so changing it is a decision to record"
+        },
+        {
+          "id": "platform.adoption-measure",
+          "ask": "How will you count adoption, and what is the target by date?",
+          "why": "Goes into outcomes. Released features are not adoption"
+        },
+        {
+          "id": "platform.requests",
+          "ask": "Who decides between requests from different teams?",
+          "why": "Goes into stakeholders.json as a decision right"
+        }
+      ],
+      "risks": [
+        {
+          "id": "platform.no-adoption",
+          "title": "It is built and teams do not move to it",
+          "trigger": "The first team's adoption date passes, or their plan has no item for it",
+          "look": "The adopting team's own board, not the platform's"
+        },
+        {
+          "id": "platform.loudest-team",
+          "title": "The needs of one team shape it, and the others cannot use it",
+          "trigger": "Most requests finished in a quarter came from a single team",
+          "look": "The tracker: who raised the finished items"
+        },
+        {
+          "id": "platform.breaking-change",
+          "title": "A change breaks teams that depend on it",
+          "trigger": "A release goes out with an interface change and no notice on record",
+          "look": "Release notes, and links between teams in the tracker"
+        },
+        {
+          "id": "platform.support-load",
+          "title": "Support takes the time planned for building",
+          "trigger": "Unplanned items pass a third of the work finished in four weeks",
+          "look": "The tracker: finished items with no epic, or labelled as support"
+        },
+        {
+          "id": "platform.hidden-dependants",
+          "title": "Teams depend on it without anyone tracking it",
+          "trigger": "/system-map finds a dependency with no link in the tracker",
+          "look": "system-map.json: edges whose tracker field says no link"
+        }
+      ]
+    },
+    "compliance": {
+      "when": "Work a law, regulator, auditor or contract requires",
+      "definition_of_done": [
+        "merge",
+        "deploy:prod",
+        "accept"
+      ],
+      "done_note": "Done means the control owner or auditor accepts the evidence. Keep the link to that acceptance.",
+      "questions": [
+        {
+          "id": "compliance.rule",
+          "ask": "Which rule, which clauses, and who has the authority to interpret them?",
+          "why": "A reading of a rule is a decision. Record who made it"
+        },
+        {
+          "id": "compliance.fixed-date",
+          "ask": "Which date is set from outside, and what happens the day after it is missed?",
+          "why": "A fixed date means scope is what can move, so forecast scope by date"
+        },
+        {
+          "id": "compliance.evidence",
+          "ask": "What evidence will be accepted, in what form, and who keeps it?",
+          "why": "Collecting evidence afterwards costs more than doing the work"
+        },
+        {
+          "id": "compliance.in-scope",
+          "ask": "Which systems, regions and data are in scope, and who confirmed that?",
+          "why": "S3 applies: a system left out by mistake is a finding"
+        },
+        {
+          "id": "compliance.review-time",
+          "ask": "How long does the reviewer or auditor need, and have they agreed the slot?",
+          "why": "That time comes out of yours. Put it in dependencies.jsonl"
+        },
+        {
+          "id": "compliance.after",
+          "ask": "Who keeps the control working after the program ends?",
+          "why": "A control with no owner fails its next audit"
+        }
+      ],
+      "risks": [
+        {
+          "id": "compliance.late-reading",
+          "title": "The reading of a requirement changes late",
+          "trigger": "A clause has no signed-off interpretation halfway to the date",
+          "look": "decisions.jsonl"
+        },
+        {
+          "id": "compliance.missing-system",
+          "title": "A system in scope was never listed",
+          "trigger": "A system that holds the data in question is not on the list",
+          "look": "/system-map and the data inventory"
+        },
+        {
+          "id": "compliance.evidence-gap",
+          "title": "The work is done and cannot be proven",
+          "trigger": "Items marked Done with no acceptance record",
+          "look": "evidence in the status pack: claimed items"
+        },
+        {
+          "id": "compliance.reviewer-queue",
+          "title": "The reviewer has no time when you need them",
+          "trigger": "No confirmed review slot eight weeks before the date",
+          "look": "dependencies.jsonl. The tracker rarely shows this"
+        },
+        {
+          "id": "compliance.control-decay",
+          "title": "The control works on the day and stops being followed",
+          "trigger": "No named owner for the control after the program ends",
+          "look": "stakeholders.json, and the answer to compliance.after"
+        }
+      ]
+    },
+    "maintenance": {
+      "when": "Keeping existing systems healthy: upgrades, defects, security fixes, debt",
+      "definition_of_done": [
+        "merge",
+        "deploy:prod"
+      ],
+      "done_note": "There is often no finish line. Forecast how much gets done by a date, not when it ends.",
+      "questions": [
+        {
+          "id": "maintenance.goal-measure",
+          "ask": "What should be better at the end: incidents, cost, age of versions, open defects?",
+          "why": "Without a number this work cannot show its value"
+        },
+        {
+          "id": "maintenance.intake",
+          "ask": "Where does work come from, and who may add to it?",
+          "why": "Arrivals drive the forecast as much as throughput does"
+        },
+        {
+          "id": "maintenance.capacity",
+          "ask": "What share of the team's time is protected for this?",
+          "why": "If features can take it, say so in the forecast's Not covered list"
+        },
+        {
+          "id": "maintenance.deadlines",
+          "ask": "Which end-of-support or security dates are fixed from outside?",
+          "why": "Each one becomes a risk with a trigger date"
+        },
+        {
+          "id": "maintenance.fragile",
+          "ask": "Which systems does nobody want to touch, and who still knows them?",
+          "why": "Shows where one person leaving would stop the work"
+        }
+      ],
+      "risks": [
+        {
+          "id": "maintenance.crowded-out",
+          "title": "Feature work takes the time set aside",
+          "trigger": "Throughput on this scope falls by half for three weeks",
+          "look": "forecast in the status pack: stability"
+        },
+        {
+          "id": "maintenance.intake-exceeds",
+          "title": "New work arrives faster than it is finished",
+          "trigger": "Arrivals exceed finished items for four weeks in a row",
+          "look": "flow in the status pack: arrivals per working day against throughput"
+        },
+        {
+          "id": "maintenance.support-ends",
+          "title": "A version goes out of support before the upgrade lands",
+          "trigger": "The forecast P85 is later than the end-of-support date",
+          "look": "forecast in the status pack against the vendor's date"
+        },
+        {
+          "id": "maintenance.one-expert",
+          "title": "Only one person can change a critical system",
+          "trigger": "One person wrote nearly all recent changes to a component",
+          "look": "system-map.json: owners"
+        },
+        {
+          "id": "maintenance.regression",
+          "title": "A fix breaks something that worked",
+          "trigger": "Reopened items rise, or a deploy is rolled back",
+          "look": "flow in the status pack: reopened items, and rollbacks in the deploy records"
+        }
+      ]
+    }
+  }
+}

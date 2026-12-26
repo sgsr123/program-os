@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import common  # noqa: E402
+import program_types  # noqa: E402
 
 OKF, MAKER = "0.3", "program-os/1.0"
 OWN_KEYS = ("type", "title", "description", "tags", "status", "stale_after", "sources", "generated", "x-content", "okf_version")
@@ -187,6 +188,18 @@ def record_pages(b):
     return ledgers
 
 
+def type_answers(charter):
+    """What was answered, and ruled out, for this kind of program."""
+    known = common.load_json(common.ROOT / "config/program-types.json", {}).get("types", {})
+    asked = {x["id"]: x.get("ask") or x["title"] for t in known.values() for x in t["questions"] + t["risks"]}
+    out = ""
+    for title, field in (("Answers for this kind of program", "type_answers"), ("Usual risks ruled out", "ruled_out")):
+        rows = program_types.given(charter, field)
+        if rows:
+            out += "\n# %s\n\n" % title + "".join("- **%s** %s\n" % (md(asked.get(i, i)), md(text)) for i, text in rows.items())
+    return out
+
+
 def program_pages(b, ledgers):
     charter = common.load_json(b.program / "charter.json", {})
     if charter:
@@ -198,9 +211,11 @@ def program_pages(b, ledgers):
                              "sources": [source(b, "charter.json", fresh.get("last_reviewed", ""))]},
               "\n" + md(charter.get("goal")) + "\n\n# Outcomes\n\n" + ("".join("- %s\n" % md(o) for o in charter.get("outcomes") or []) or "None written down.\n")
               + "\n# Scope and commitment\n\n" + bullets([
+                  ("Kind of program", md(", ".join(charter.get("types") or []))),
                   ("Teams", md(", ".join(charter.get("teams") or []))), ("Audiences", md(", ".join(charter.get("audiences") or []))),
                   ("Done means", md(", ".join(charter.get("definition_of_done") or []))), ("Tracker query", md(charter.get("scope_query"))),
-                  ("Committed finish", md(base.get("committed_finish"))), ("Baseline", "%s items on %s" % (base.get("scope_count"), base.get("date")) if base.get("date") else "")]))
+                  ("Committed finish", md(base.get("committed_finish"))), ("Baseline", "%s items on %s" % (base.get("scope_count"), base.get("date")) if base.get("date") else "")])
+              + type_answers(charter))
     people = common.load_json(b.program / "stakeholders.json", {"people": []}).get("people", [])
     if people:
         b.put("people.md", {"type": "Reference", "title": "People and who decides what", "description": "%d people" % len(people), "sources": [source(b, "stakeholders.json")]},

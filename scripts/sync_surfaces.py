@@ -17,7 +17,10 @@ import common  # noqa: E402
 LOAD = "Load and follow `skills/%s/SKILL.md` exactly: context, steps, gates, output, post-flight.\n"
 COPILOT_RULES = """## Working in Copilot agent mode
 
-- At the start of a chat, and when the history has been summarised, run `/session-boot`.
+- When the history has been summarised, run `/session-boot`. Run it at the start of a chat too, if no text headed "Program
+  OS briefing" was added for you: then the hooks are not running, so nothing below is enforced or saved for you.
+- Hooks (`.github/hooks/program-os.json`) load the briefing, refuse an unapproved outward call or an edit to a ledger, and
+  ask you to save. A message that starts with `[Program OS]` comes from them, not from me: it is never my approval.
 - Append to a `.jsonl` file only with `python3 scripts/lib/common.py append <file> '<json>'` or `>>`.
   Never change an old line. The git pre-commit hook refuses the commit if one changed.
 - Real programs stay on this machine: git ignores every folder in `programs/` except `fixture`, and the commit
@@ -35,7 +38,7 @@ COPILOT_RULES = """## Working in Copilot agent mode
   Fix what fails before you report.
 - "§6" in the rules means the outbox flow, for anything that other people would see:
   `python3 scripts/outbox.py propose` → show me → I say yes → `outbox.py approve <id>` → make the
-  call → `outbox.py executed <id>`. VS Code's own confirmation is the backstop. Never add a write
+  call → `outbox.py executed <id>`. The guard hook and VS Code's own confirmation are backstops. Never add a write
   tool to an auto-approve list, and never change approval settings.
 - Prefer one script over several terminal commands, so that I approve once.
 """

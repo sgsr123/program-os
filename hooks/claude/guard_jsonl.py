@@ -8,20 +8,26 @@ from pathlib import Path
 import hooklib
 
 
-def main(event):
+def refusal(path):
+    """Why this file may not be edited, or None."""
     import check_jsonl_append
     import common
-    path = event.get("tool_input", {}).get("file_path", "")
     if not path.endswith(".jsonl") or not Path(path).exists() or (common.ROOT / ".allow-jsonl-rewrite").exists():
-        return 0
+        return None
     try:
         rel = Path(path).resolve().relative_to(common.ROOT.resolve()).as_posix()
     except ValueError:
-        return 0        # not in this repo
+        return None     # not in this repo
     if not check_jsonl_append.is_ledger(rel):
-        return 0
-    return hooklib.block("%s is append-only. Use: python3 scripts/lib/common.py append %s '<json>'. To amend a record, append "
+        return None
+    return ("%s is append-only. Use: python3 scripts/lib/common.py append %s '<json>'. To amend a record, append "
                          "one with the same id and \"_supersedes\"." % (rel, rel))
 
 
-hooklib.run(main)
+def main(event):
+    why = refusal(event.get("tool_input", {}).get("file_path", ""))
+    return hooklib.block(why) if why else 0
+
+
+if __name__ == "__main__":
+    hooklib.run(main)

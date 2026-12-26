@@ -49,11 +49,15 @@ def move(entry_id, status):
     return common.append_jsonl(path(), dict(entry, status=status, _supersedes=now, **stamp))
 
 
+SHELL = ("Bash", "bash", "powershell")       # Claude Code's name, then Copilot's. In Copilot both guards run
+
+
 def approval_for(tool, command=None, minutes=30):
     """An approved, unexecuted entry for this tool from the last `minutes`. A command must match exactly."""
     now = common.utc_now()
+    names = SHELL if tool in SHELL else (tool,)
     for e in entries():
-        if e["status"] != "approved" or e["tool"] != tool or not e.get("approved_at"):
+        if e["status"] != "approved" or e["tool"] not in names or not e.get("approved_at"):
             continue
         age = (now - common.parse_utc(e["approved_at"])).total_seconds()
         if 0 <= age <= minutes * 60 and (command is None or e["payload_hash"] == payload_hash(command)):

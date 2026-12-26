@@ -1,4 +1,4 @@
 {
-  "_doc": "Skills whose answers must carry the S7 grounding line. The Claude Stop hook reads this.",
+  "_doc": "Skills whose answers must carry the S7 grounding line. The end-of-turn hooks of both agents read this.",
   "grounded_skills": ["status-trueup", "forecast", "raid-review", "dependency-map", "steerco-prep", "premortem", "system-map"]
 }

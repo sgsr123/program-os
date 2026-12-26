@@ -15,14 +15,19 @@ def blocks(entry):
     return [b for b in content or [] if isinstance(b, dict)]
 
 
-def main(event):
+def patterns():
+    """(skill names, a typed command, a skill file being read)"""
     import common
-    if event.get("stop_hook_active") or not event.get("transcript_path"):
-        return 0
     skills = common.load_json(common.ROOT / "config/skills.json")["grounded_skills"]
     names = "|".join(map(re.escape, skills))
-    typed = re.compile(r"^\s*/(%s)\b|<command-name>/?(%s)</command-name>" % (names, names))
-    read = re.compile(r"(^|[/\\])skills[/\\](%s)[/\\]SKILL\.md$" % names)
+    return (skills, re.compile(r"^\s*/(%s)\b|<command-name>/?(%s)</command-name>" % (names, names)),
+            re.compile(r"(^|[/\\])skills[/\\](%s)[/\\]SKILL\.md$" % names))
+
+
+def main(event):
+    if event.get("stop_hook_active") or not event.get("transcript_path"):
+        return 0
+    skills, typed, read = patterns()
     ran = grounded = False
     with open(event["transcript_path"], encoding="utf-8", errors="replace") as f:
         for line in f:
@@ -47,4 +52,5 @@ def main(event):
     return 0
 
 
-hooklib.run(main)
+if __name__ == "__main__":
+    hooklib.run(main)

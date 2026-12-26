@@ -29,6 +29,22 @@ answers are known. The third proves that everything works.
 
 Then open the folder in your agent and run `/session-boot`. To add a real program, run `/program-onboard`.
 
+Open the repository folder itself, not a folder above or inside it, and trust it when asked. Otherwise the hooks do not run.
+
+## What runs by itself
+
+| When | What happens | Claude Code | Copilot |
+|---|---|---|---|
+| A chat starts | The briefing goes into the chat | yes | yes |
+| Before a tool runs | An outward call with no approval, or an edit to an old ledger line, is refused | yes | yes |
+| A turn ends | A status with no grounding line is sent back | yes | yes |
+| A turn ends | If program files changed, or after five messages, the agent is asked to save | no | yes |
+| A commit | The commit checks | yes | yes |
+
+The Copilot hooks need the harness named "Copilot" in VS Code's session target list, and macOS or Linux. If no briefing
+appears, they are not running: type `/session-boot`. Type it too after Copilot summarises a long chat, because the
+summary drops the briefing. The hooks stop mistakes, not someone hiding a command inside a script.
+
 ## Connect your tools
 
 There are two ways in, and you can mix them. Either way, Program OS only reads, unless you approve a write in the outbox.
@@ -76,6 +92,15 @@ Git ignores `.env`, and the commit check refuses it and any value inside it. A k
 `/steerco-prep`, `/premortem`, `/retro-to-memory`, `/session-boot`, `/system-map`. Each is one file, `skills/<name>/SKILL.md`. You
 can also just ask: "are we on track?" routes to `/status-trueup`.
 
+## Kinds of program
+
+`/program-onboard` asks what kind of program it is: `new-product`, `migration`, `platform`, `compliance` or `maintenance`.
+One program can be more than one. Each kind brings its own starting questions, usual risks and suggested definition of done.
+
+Usual risks are prompts to think about. None enters the risk log until you accept it, and each one stays on the list until
+it is in the log or you give a reason to rule it out. They come from general delivery practice, not from measured data, so
+edit `config/program-types.json` to fit your organisation.
+
 ## Understand the code behind a program
 
 Give `/system-map` your local git clones and your architecture diagram. It finds the components, who owns and changes
@@ -98,7 +123,8 @@ left off, one page per risk and decision, people, the system map, lessons and a 
 - **To resume:** `/session-boot`, or `python3 scripts/briefing.py --program my-program`.
 - **To find something:** `python3 scripts/knowledge.py search "sandbox quota"` looks in every program's records, reports,
   notes and lessons. If nothing matches, it lists where it looked.
-- **To stop half way:** ask the agent to save where you are. A chat you close without a skill run or a note is not saved.
+- **To stop half way:** ask the agent to save where you are. In Copilot a hook also asks it to. In both agents, a short
+  chat that changed no program file and ran no skill is not saved unless you ask.
 - **Your own pages** go in `knowledge/notes/`. If you edit a generated page, your version is moved there, not lost.
 
 The pages follow the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) 0.3, so other
@@ -155,6 +181,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 | `knowledge.py` | Builds each program's pages, searches everything, and saves where you stopped | `python3 scripts/knowledge.py search "quota" --program fixture` |
 | `learn.py` | Remembers what you say, notices what you repeat, suggests what to change | `python3 scripts/learn.py suggest` |
 | `briefing.py` | What needs attention now, in under 40 lines | `python3 scripts/briefing.py` |
+| `program_types.py` | Questions, usual risks and definition of done for each kind of program, and what is still open | `python3 scripts/program_types.py check --program my-program` |
 | `freshness_check.py` | Charters that nobody has reviewed lately | `python3 scripts/freshness_check.py` |
 | `outbox.py` | The approval queue for anything other people would see | `python3 scripts/outbox.py list` |
 | `lib/common.py` | Appends a record to a ledger, or shows one | `python3 scripts/lib/common.py show programs/fixture/raid.jsonl` |

@@ -15,7 +15,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 | gh | installed and signed in |
 | VS Code | 1.148.0 with the bundled Copilot extension |
 | Prompt key | `agent: agent`. Confirmed in VS Code's bundled customization docs, so nothing to confirm |
-| Copilot hooks | VS Code 1.148 documents agent hooks and can load `.claude/settings.json`. None are wired for Copilot, because no real event has been captured. `chat.useClaudeHooks` is off by default. Leave it off: VS Code does not set `CLAUDE_PROJECT_DIR`, so the hook command would not find its script, exit 2, and block every call |
+| Copilot hooks | Wired in `.github/hooks/program-os.json`. Real events were captured on 2026-12-25 from Copilot runtime 1.0.114, the one inside VS Code 1.148.0, run offline with a stand-in model (`tests/data/copilot-events.json`). That runtime also runs `.claude/settings.json` and sets `CLAUDE_PROJECT_DIR`, so the Claude hooks run there too. The older "Local" harness was not tried; leave `chat.useClaudeHooks` off |
 | Connectors (Claude) | Gmail, Google Calendar, Google Drive, Todoist, Claude Docs. No issue tracker, roadmap, wiki or chat connector |
 | Connectors (Copilot) | unprobed; `/program-onboard` fills this in |
 
@@ -53,7 +53,9 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Added `learn.py`: remember, notice and suggest, kept in `memory/private/` (ignored by git). Self-changes to skills and forecast calibration are left out on purpose. Its patterns have been tested only on simulated use.
 - Real programs are ignored by git and refused by the commit check (`check_secrets.py`), because the repository is public.
 - Added `/system-map` (`system_map.py`, `lib/diagrams.py`): code and diagrams. Test cases and test results are a later step. Tried on two real Python repositories; the other languages and all diagrams are tested only on small planted examples.
-- Session state moved into each program (`sessions.jsonl`, `open-work.jsonl`). Before, one shared file held it, so a second program or skill erased it. Added `knowledge.py`: OKF 0.3 pages and search. `learn.py recall` shows at most 25 lessons and counts the rest. Copilot hooks and program types are later steps.
+- Session state moved into each program (`sessions.jsonl`, `open-work.jsonl`). Before, one shared file held it, so a second program or skill erased it. Added `knowledge.py`: OKF 0.3 pages and search. `learn.py recall` shows at most 25 lessons and counts the rest. Copilot hooks and program types came next (below).
+- Copilot hooks. Before them, a ledger edit and a connector write both went through in Copilot, and the briefing was dropped. In the real runtime the finished hooks load the briefing once, refuse both with the reason, let an approved command through, ask for a save after a program file changes and not after a save, and send back a status with no grounding line. Defect found there and fixed: Copilot writes the end of the transcript about 0.1 s after it starts the end-of-turn hook, so the hook now waits for it.
+- Program types (`config/program-types.json`, `program_types.py`): five kinds, more than one allowed. The questions and risks are written from general practice and have not been tried on a real program.
 
 ## Pending (step 9 and §7c)
 
@@ -61,6 +63,10 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - **Two-agent parity.** Claude Code's half is done. In VS Code, on this branch, run `/session-boot` then `/status-trueup` for
   `fixture` in Copilot agent mode. Compare `programs/fixture/cache/2026-06-19/status-pack.json` with the one here, apart from
   `memory_entries`, the count in the grounding line, and record ids.
+- **Copilot hooks in the VS Code window.** Open this folder, trust it, pick "Copilot" as the session target and start a chat. Ask
+  "what does the briefing say?" before typing any command. Not tried: a real model's reply to the save request, and Windows.
+  Known limit, seen in the real runtime: when Copilot summarises a long chat, the briefing is lost and no hook puts it back.
+  The Copilot instructions tell the agent to run `/session-boot` then.
 - **Copilot tool names.** `/program-onboard` step 1, run in Copilot.
 - **Live backtest, known answer, shadow run, behaviour over time.** These need a real program. Ten or more closed epics for the backtest.
 

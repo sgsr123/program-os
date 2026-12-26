@@ -1,5 +1,5 @@
 {
-  "_doc": "Used by hooks/claude/outward_guard.py. Order: deny_tools, allow_tools, first word is a read verb, any word is a write verb. judged_by says whether the tool's description was read or only its name. The copilot lists are filled in by /program-onboard on that agent.",
+  "_doc": "Used by hooks/claude/outward_guard.py and hooks/copilot/guard.py. Order: deny_tools, allow_tools, first word is a read verb, any word is a write verb. judged_by says whether the tool's description was read or only its name. The copilot lists are filled in by /program-onboard on that agent.",
   "read_verbs": [
     "get",
     "list",
@@ -246,5 +246,7 @@
       "judged_by": "name"
     }
   },
-  "copilot": "unprobed"
+  "copilot": "unprobed",
+  "_copilot_own_tools": "Tools built into Copilot that stay on this machine or only read. Seen in a real run of runtime 1.0.114, or named in GitHub's hooks reference. Used by hooks/copilot/guard.py.",
+  "copilot_own_tools": ["read_bash", "stop_bash", "list_bash", "view", "create", "edit", "str_replace_editor", "apply_patch", "skill", "run_dynamic_workflow", "dynamic_workflows_manage", "sql", "read_agent", "list_agents", "write_agent", "rg", "grep", "glob", "task", "ask_user", "update_todo", "web_fetch", "web_search", "run_program"]
 }
