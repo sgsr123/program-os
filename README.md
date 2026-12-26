@@ -10,7 +10,11 @@ walkthrough. Its examples come from the `fixture` program as of 2026-06-19.
 
 ## Set up
 
-You need Python 3.9 or later and git. Nothing to install. On Windows, use `py -3` where this page says `python3`.
+You need Python 3.9 or later and git. Nothing to install.
+
+**Windows is not ready yet.** Nothing has been run there. The approval guard may not start: the Copilot hooks have no Windows
+command, the Claude Code hooks call `python3`, which many Windows machines lack, and the Claude Code guard does not watch the
+PowerShell tool. The scripts may well run with `py -3` in place of `python3`, but that is untested too.
 
 ```bash
 python3 scripts/install_git_hooks.py

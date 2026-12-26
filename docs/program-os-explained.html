@@ -153,6 +153,7 @@ ul.paths li{margin-bottom:6px}
  <a href="#outbox">Your yes</a>
  <a href="#agents">Two agents</a>
  <a href="#week">Your week</a>
+ <a href="#memory">What it remembers</a>
  <a href="#start">Getting started</a>
  <a href="#proof">Proof it works</a>
  <a href="#whatif">What if</a>
@@ -281,6 +282,29 @@ ul.paths li{margin-bottom:6px}
 </div>
 </section>
 
+<section class="band" id="memory">
+<div class="wrap two">
+ <div>
+  <h2>It remembers in plain files, and search finds the right line</h2>
+  <p>Risks, decisions, actions, notes and reports are saved as files, one folder per program. Those files are the record, so a new chat in either agent can pick up where the last one stopped.</p>
+  <p>To search them quickly, Program OS keeps a copy in a small SQLite database on your machine. Each search first re-reads any file that changed, including your own edits and a <code>git pull</code>. You can delete the copy at any time, and git ignores it.</p>
+  <p>Search finds what was written down. Status, dates and forecasts still come from the tracker and the scripts.</p>
+ </div>
+ <div>
+  <h3 style="margin-top:0">Two lists, kept apart</h3>
+  <ul>
+   <li><b>Matches on your words</b> come first. "No match" means that no record holds those words.</li>
+   <li><b>Closest in meaning</b> comes second. "Supplier paperwork" finds "Vendor certificate renewal slips". Something is always closest, so these entries may be unrelated: open one before you use it.</li>
+  </ul>
+  <p>The second list is optional and needs Ollama, a free program that runs AI models on your own machine. Your text goes nowhere else. Without Ollama, search works by words and says so.</p>
+  <p>On 20 test questions kept back until the design was settled, the right record was in the top five for 14 by word and 19 by meaning. The sample is small, and the agent that built the search wrote the questions.</p>
+ </div>
+</div>
+<div class="wrap">
+ <p class="note">Try it: <code>python3 scripts/knowledge.py search "vendor certificate" --program fixture</code>. You can also filter, for example <code>--owner Asha --open --due-by 2026-07-01</code>.</p>
+</div>
+</section>
+
 <section class="band" id="start">
 <div class="wrap two">
  <div>
@@ -299,6 +323,7 @@ ul.paths li{margin-bottom:6px}
 </div>
 <div class="wrap">
  <p class="note">You can also use it without any AI. Every file is plain JSON, JSONL or Markdown, and every script runs on its own: <code>python3 scripts/&lt;name&gt;.py --help</code>. The README lists each script with an example.</p>
+ <p class="note"><b>On Windows,</b> it isn't ready for real work yet. It has never been run there, and the approval guard may not start, so an outward write might not be stopped. Use a Mac, or see "Not proven yet" below.</p>
 </div>
 </section>
 
@@ -333,7 +358,8 @@ ul.paths li{margin-bottom:6px}
  </div>
  <h3>Not proven yet</h3>
  <ul>
-  <li><b>Live hooks.</b> In Claude Code, the briefing and the approval guard have worked in real sessions; the other two hooks have only passed tests. The Copilot hooks ran inside VS Code's own Copilot runtime with a stand-in model, but nobody has yet seen them in the VS Code chat window, or on Windows.</li>
+  <li><b>Live hooks.</b> In Claude Code, the briefing and the approval guard have worked in real sessions; the other two hooks have only passed tests. The Copilot hooks ran inside VS Code's own Copilot runtime with a stand-in model, but nobody has yet seen them in the VS Code chat window.</li>
+  <li><b>Windows.</b> Nothing has been run on Windows. Reading the code against each agent's documentation shows three gaps. The Copilot hooks have no Windows command. The Claude Code hooks call <code>python3</code>, which many Windows machines don't have, and a hook that can't start doesn't block anything. The Claude Code guard also doesn't watch the PowerShell tool.</li>
   <li><b>Copilot.</b> The parity check has not been run, and Copilot's connector tools have not been listed yet. The check runs <code>/session-boot</code> and <code>/status-trueup</code> in both agents on the sample data and expects the same numbers in both.</li>
   <li><b>Real data.</b> Three checks are still to come: forecasts replayed on at least 10 of your closed releases; status for a milestone whose outcome you know, which must agree with your verdict on at least 90% of issues; and four weeks run alongside your current status, compared blind.</li>
  </ul>
@@ -350,6 +376,7 @@ ul.paths li{margin-bottom:6px}
  <details><summary>You ask it to post the status to the tracker, then leave without answering.</summary><p>Nothing is sent. The outbox entry stays <code>proposed</code>, and in Claude Code the guard blocks the call. Your next briefing lists it as waiting for your yes.</p></details>
  <details><summary>The charter was last reviewed 20 days ago.</summary><p>It is stale (the limit is 14 days). <code>/status-trueup</code> stops and offers three choices: confirm it is still right, refresh it now, or override. An override is logged, and every heading of the report is marked <code>⚠️ CONTEXT UNVERIFIED</code>.</p></details>
  <details><summary>In Copilot, the agent edits an old line in the risk log.</summary><p>A hook refuses the edit. If the hooks are off, the git pre-commit hook refuses the commit: old lines must stay exactly as they were. The fix is to add a new line with the same id and a <code>_supersedes</code> time; the newest line for an id is the one that counts.</p></details>
+ <details><summary>You search for something that was never written down.</summary><p>It says "no match" and lists the places it looked, with how many records each holds. It also says that trackers, mail and chat were not searched. With Ollama running, it still lists the entries closest in meaning, under a heading that warns they may be unrelated.</p></details>
  <details><summary>Someone asks it to confirm "nothing is blocked".</summary><p>It won't just agree. A "there is nothing" claim has to name every place it searched, when, under which names, and how many items had full history. Otherwise it says the claim is unproven.</p></details>
 </div>
 </section>
@@ -377,6 +404,8 @@ ul.paths li{margin-bottom:6px}
   <dt>Charter</dt><dd>One program's goal, scope query, definition of done, baseline and audiences.</dd>
   <dt>Outbox</dt><dd>The log every outward write goes through: proposed, approved, executed.</dd>
   <dt>Append-only</dt><dd>Log files only grow. A change is a new line with the same id; the newest one counts.</dd>
+  <dt>Search index</dt><dd>A copy of the files in SQLite, kept only to make search fast. It is rebuilt from the files whenever needed.</dd>
+  <dt>Embedding</dt><dd>A list of numbers that stands for the meaning of a text. Texts with similar meaning get similar numbers, which is how "closest in meaning" is worked out.</dd>
   <dt>Fixtures mode</dt><dd>Building and testing on a generated sample program with planted faults, before any live source is connected.</dd>
  </dl>
 </div>
@@ -393,6 +422,8 @@ ul.paths li{margin-bottom:6px}
   <li><code>scripts/forecast.py</code>, <code>scripts/backtest.py</code>, <code>scripts/forecast_score.py</code>: forecasting, replaying and scoring.</li>
   <li><code>scripts/check_output.py</code>: requires the 📎 line, the audience and the Not covered list.</li>
   <li><code>scripts/outbox.py</code> and <code>operations/outbox.jsonl</code>: the approval flow for outward writes.</li>
+  <li><code>scripts/knowledge.py</code>: search, notes and the pages built from each program's files. <code>.index/</code> holds the search index.</li>
+  <li><code>scripts/search_eval.py</code>: how often search finds the right record, on questions with known answers.</li>
   <li><code>scripts/sync_surfaces.py</code>: generates each agent's files from <code>RULES.md</code> and <code>skills/</code>.</li>
   <li><code>hooks/claude/</code>, <code>hooks/copilot/</code>: what each agent runs by itself. <code>hooks/git/pre-commit</code>: the checks on every commit.</li>
   <li><code>fixtures/expected.json</code> and <code>scripts/verify_build.py</code>: the planted answers, and the check that the build finds them.</li>
