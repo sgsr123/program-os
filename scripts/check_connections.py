@@ -15,6 +15,7 @@ for d in ("lib", "sources"):
     sys.path.insert(0, str(Path(__file__).resolve().parent / d))
 import common  # noqa: E402
 import confluence_rest  # noqa: E402
+import helix_alm  # noqa: E402
 import jira_rest  # noqa: E402
 import rest_pull  # noqa: E402
 import ships_git  # noqa: E402
@@ -55,6 +56,13 @@ def confluence(env, fetch):
     return "ok", "signed in" if own else "signed in with the Jira key"
 
 
+def helix(env, fetch):
+    if not any(env.get(k) for k in helix_alm.NEEDED):
+        return "not set", ", ".join(helix_alm.NEEDED)
+    helix_alm.connect(env, None if fetch is webapi.http_fetch else fetch)
+    return "ok", "signed in to the project"
+
+
 def github(env, gh_ok):
     state = gh_ok(env)
     if state is False:
@@ -64,7 +72,8 @@ def github(env, gh_ok):
 
 def check(env, sources, fetch=webapi.http_fetch, gh_ok=gh_signed_in):
     """[(name, ok | failed | not set, detail)]"""
-    tests = [("jira", lambda: jira(env, fetch)), ("confluence", lambda: confluence(env, fetch)), ("github", lambda: github(env, gh_ok))]
+    tests = [("jira", lambda: jira(env, fetch)), ("confluence", lambda: confluence(env, fetch)),
+             ("helix-alm", lambda: helix(env, fetch)), ("github", lambda: github(env, gh_ok))]
     for s in sources:
         if s.get("api"):
             tests.append((s["id"], lambda s=s: ("ok", "first page has %d bytes of data" % len(str(rest_pull.pull(s, env, fetch, True))))))

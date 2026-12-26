@@ -31,7 +31,8 @@ triggers: [onboard a program, set up a program, connect Jira or another tracker,
    `pull` command. Pick the adapter:
    - With an API key: ask the person to copy `.env.example` to `.env` and fill it in themselves. Never ask for a
      key in chat, and never open `.env`. Then run `python3 scripts/check_connections.py`.
-     Jira: `scripts/sources/jira_rest.py`. Confluence: `scripts/sources/confluence_rest.py`. Any other JSON API:
+     Jira: `scripts/sources/jira_rest.py`. Helix ALM: `scripts/sources/helix_alm.py`, where
+     `scope_query` is the name of a saved filter. Confluence: `scripts/sources/confluence_rest.py`. Any other JSON API:
      write an `api` block and a `field_map`, then run `scripts/sources/rest_pull.py`.
    - No connector and no key yet: show "Connect your tools" in `README.md`. The person adds the MCP server.
    - A tracker connector: save every raw response page in `programs/<slug>/cache/<date>/raw/`, page to

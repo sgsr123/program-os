@@ -14,7 +14,7 @@ import common
 SYSTEM_ROOTS = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt")
 
 
-def tls_context():
+def tls_context(ca_file=None):
     """Certificates are always checked. Python from python.org can arrive with no root certificates; then use the system's."""
     ctx = ssl.create_default_context()
     paths = ssl.get_default_verify_paths()
@@ -22,6 +22,10 @@ def tls_context():
         found = next((p for p in SYSTEM_ROOTS if os.path.exists(p)), None)
         if found:
             ctx.load_verify_locations(found)
+    if ca_file:         # a company's own root certificate, trusted as well as the public ones
+        if not os.path.exists(os.path.expanduser(ca_file)):
+            raise common.CheckError("the certificate file set in .env does not exist")
+        ctx.load_verify_locations(os.path.expanduser(ca_file))
     return ctx
 
 
@@ -40,11 +44,11 @@ class SameHostOnly(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def http_fetch(method, url, headers, body):
+def http_fetch(method, url, headers, body, ca_file=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.build_opener(SameHostOnly, urllib.request.HTTPSHandler(context=tls_context())).open(req, timeout=60) as r:
+        with urllib.request.build_opener(SameHostOnly, urllib.request.HTTPSHandler(context=tls_context(ca_file))).open(req, timeout=60) as r:
             raw = r.read().decode("utf-8", "replace")
             try:
                 return r.status, dict(r.headers), json.loads(raw or "{}")
@@ -58,6 +62,10 @@ def http_fetch(method, url, headers, body):
             raise common.CheckError("the certificate of %s could not be checked, so nothing was sent. On a company network, ask IT for "
                                     "the root certificate file and set SSL_CERT_FILE to its path" % urllib.parse.urlsplit(url).hostname)
         raise common.CheckError("cannot reach %s: %s" % (urllib.parse.urlsplit(url).hostname, e.reason))
+
+
+def fetcher(ca_file):
+    return lambda method, url, headers, body: http_fetch(method, url, headers, body, ca_file)
 
 
 def atlassian_auth(email, token):

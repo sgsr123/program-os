@@ -60,11 +60,12 @@ python3 scripts/check_connections.py
 |---|---|---|
 | Jira Cloud and Data Center | Yes (the Atlassian server is Cloud only) | `sources/jira_rest.py`, with full history |
 | Confluence Cloud and Data Center | Yes (Cloud only) | `sources/confluence_rest.py` saves pages as text for `/meeting-debrief` |
+| Helix ALM (Perforce ALM) | No official server found | `sources/helix_alm.py`, with full history from workflow events |
 | GitHub merges | No: use the `gh` command | `sources/ships_git.py --gh owner/name`, with `GH_TOKEN` or your `gh` sign-in |
 | Any other git host | No | `sources/ships_git.py --repo` reads a local clone. It misses squash merges |
 | Other trackers | Yes, if the tool has an MCP server | `sources/rest_pull.py`, for JSON APIs that answer GET requests. Not GraphQL, so not Linear |
 
-A forecast needs each issue's status history. `jira_rest.py` always reads it. Other tools give it only if their answer
+A forecast needs each issue's status history. `jira_rest.py` and `helix_alm.py` always read it. Other tools give it only if their answer
 includes it; without it you get status but no forecast.
 
 Git ignores `.env`, and the commit check refuses it and any value inside it. A key is sent only to the host you set.
@@ -86,6 +87,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 | `sources/csv_import.py` | Imports any tracker's CSV export. A plain export has no history, so it gives status but no forecast | `python3 scripts/sources/csv_import.py --program my-program --csv export.csv --map "key=Issue key,status=Status,title=Summary,team=Team,created=Created"` |
 | `sources/jira_rest.py` | Pulls issues with full history from Jira. Reads `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_TOKEN` from the environment or `.env` | `python3 scripts/sources/jira_rest.py --program my-program --jql "project = ABC"` |
 | `sources/connector_normalize.py` | Turns raw responses that an agent saved from a connector into the common format | `python3 scripts/sources/connector_normalize.py --program fixture --source fixture-tracker --quarantine-unmapped` |
+| `sources/helix_alm.py` | Pulls issues with full history from Helix ALM (Perforce ALM), by saved filter | `python3 scripts/sources/helix_alm.py --program my-program --filter "Release 5" --team-field Component` |
 | `sources/confluence_rest.py` | Saves Confluence pages as text, by page id or search | `python3 scripts/sources/confluence_rest.py --program my-program --page 123456` |
 | `sources/rest_pull.py` | Pulls issues from any JSON REST API with a key, as set in `config/sources.json` | `python3 scripts/sources/rest_pull.py --program my-program --source gitlab` |
 | `check_connections.py` | Tries each key in `.env` with one read-only call | `python3 scripts/check_connections.py` |
