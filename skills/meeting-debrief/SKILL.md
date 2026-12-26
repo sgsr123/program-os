@@ -10,6 +10,8 @@ triggers: [transcript, meeting notes, debrief this meeting, what did we agree, a
 ## Context to load
 
 - What I have told you before: `python3 scripts/learn.py recall --skill meeting-debrief --program <slug>`. Apply it
+- What was decided or tried before: `python3 scripts/knowledge.py search '<topic>' --program <slug>`. Open the source
+  before you rely on a match
 - The transcript or notes file. For a Confluence page, `scripts/sources/confluence_rest.py` saves it as text
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json`
 - The open records in `programs/<slug>/actions.jsonl`, `decisions.jsonl` and `raid.jsonl`

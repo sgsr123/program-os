@@ -2,6 +2,7 @@
 """The session briefing: what needs attention, in under 40 lines. Both agents run this.
 
   python3 scripts/briefing.py
+  python3 scripts/briefing.py --program my-program        pick up one program where you left it
 """
 import argparse
 import sys
@@ -24,6 +25,14 @@ def some(items, text):
     if len(items) > SHOW:
         out.append("  - and %d more" % (len(items) - SHOW))
     return out
+
+
+def left_off(slug, show=SHOW):
+    """Where the last session on this program stopped."""
+    last, work = common.last_session(slug), common.open_work(slug)
+    out = ["Last session (%s, %s): %s" % (slug, last["date"][:10], last["summary"][:300])] if last else ["%s: no session is recorded yet" % slug]
+    out += ["  - open: %s %s" % (w["id"], w["text"][:150]) for w in work[:show]]
+    return out + (["  - and %d more in programs/%s/knowledge/open-work.md" % (len(work) - show, slug)] if len(work) > show else [])
 
 
 def program_lines(slug, cal):
@@ -55,11 +64,18 @@ def program_lines(slug, cal):
     return lines
 
 
-def build():
+def build(program=None):
+    """Every program, the current one first, or only the one named."""
     cal = common.Calendar.load()
+    if program:
+        return ["Program OS briefing"] + left_off(program, 20) + program_lines(program, cal) + ["Its pages: programs/%s/knowledge/index.md" % program]
     state = common.load_json(common.ROOT / "operations/session-state.json", {"summary": "No skill has run yet."})
-    head = ["Program OS briefing", "Last session: %s" % str(state.get("summary", ""))[:300]]
-    head += ["  - open: " + str(w)[:150] for w in state.get("open_work", [])[:SHOW]]
+    slugs, current = common.programs(), state.get("program")
+    if current in slugs:
+        head = ["Program OS briefing"] + left_off(current)
+    else:
+        head = ["Program OS briefing", "Last session: %s" % str(state.get("summary", ""))[:300]]
+        head += ["  - open: " + str(w)[:150] for w in state.get("open_work", [])[:SHOW]]
     waiting = [e for e in outbox.entries() if e["status"] == "proposed"]
     if waiting:
         head.append("- %d outbox items wait for approval" % len(waiting))
@@ -68,24 +84,33 @@ def build():
     if ideas:
         head.append("- %d suggestions from how you work: accept, reject or snooze each" % len(ideas))
         head += ["  - %s %s" % (n["id"], n["text"]) for n in ideas[:SHOW]]
-    slugs = common.programs()
     if not slugs:
         return head + ["No programs yet. Run /program-onboard."]
-    body = []
+    parts, quiet = {}, []
     for s in slugs:
         try:
-            body += program_lines(s, cal)
+            parts[s] = program_lines(s, cal)
+            waiting = len(common.open_work(s))
+            if waiting and s != current:
+                parts[s].insert(1, "- %d open items from your last session on it" % waiting)
         except common.CheckError as e:
-            body.append("%s: could not be read: %s" % (s, e))
+            parts[s] = ["%s: could not be read: %s" % (s, e)]
+        if s != current and parts[s][1:] == ["- nothing overdue"]:
+            quiet.append(s)
+    order = sorted((s for s in slugs if s not in quiet), key=lambda s: (s != current, -len(parts[s]), s))
+    body = [line for s in order for line in parts[s]]
+    if quiet:
+        head.append(("- nothing overdue in: " + ", ".join(quiet))[:300])
     lines = head + body
     if len(lines) > MAX_LINES:
-        lines = lines[:MAX_LINES - 1] + ["(%d more lines; ask for one program by name)" % (len(lines) - MAX_LINES + 1)]
+        lines = lines[:MAX_LINES - 1] + ["(%d more lines; see one with briefing.py --program <slug>)" % (len(lines) - MAX_LINES + 1)]
     return lines
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
-    print("\n".join(build()))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--program", help="only this program, with all its open work")
+    print("\n".join(build(ap.parse_args().program)))
 
 
 if __name__ == "__main__":

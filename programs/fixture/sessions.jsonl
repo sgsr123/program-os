@@ -1,0 +1,2 @@
+{"_schema": "session", "_version": "1", "_append_only": true, "_required": ["date", "skill", "summary"], "_fields": {"date": "", "skill": "or note", "summary": "where things stand; empty = unchanged", "gate_result": "pass|fail|skipped", "outputs": []}}
+{"date": "2026-12-26T02:37:48Z", "skill": "note", "summary": "Build finished in fixtures mode; verify_build.py exits 0. The explainer in docs/ matches this build. Next: the two-agent parity check, then /program-onboard for a real program.", "gate_result": "", "outputs": []}

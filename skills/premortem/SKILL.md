@@ -10,6 +10,8 @@ triggers: [premortem, how could this fail, milestone kickoff, start of a release
 ## Context to load
 
 - What I have told you before: `python3 scripts/learn.py recall --skill premortem --program <slug>`. Apply it
+- What was decided or tried before: `python3 scripts/knowledge.py search '<topic>' --program <slug>`. Open the source
+  before you rely on a match
 - `programs/<slug>/charter.json`, and the active records in `raid.jsonl`
 - `memory/failures.jsonl`, `programs/<slug>/memory/failures.jsonl` if it exists, `memory/heuristics.json`
 - `programs/<slug>/cache/<date>/status-pack.json` (run `python3 scripts/status_pack.py --program <slug>` if it is missing)

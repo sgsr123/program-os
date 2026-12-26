@@ -40,6 +40,8 @@ SCHEMA_LINES = r'''
 {"_schema": "audit", "_version": "1", "_append_only": true, "_required": ["date","action","target","reason","by"], "_fields": {"date": "", "action": "", "target": "", "reason": "", "by": ""}}
 '''
 ADDED_SCHEMA_LINES = r'''
+{"_schema": "session", "_version": "1", "_append_only": true, "_required": ["date","skill","summary"], "_fields": {"date": "", "skill": "or note", "summary": "where things stand; empty = unchanged", "gate_result": "pass|fail|skipped", "outputs": []}}
+{"_schema": "open-work", "_version": "1", "_append_only": true, "_required": ["id","date","text","status"], "_fields": {"id": "W-NNN", "date": "when it was opened", "text": "", "skill": "", "status": "open|done", "closed_date": ""}}
 {"_schema": "choice", "_version": "1", "_append_only": true, "_required": ["date","kind","item","answer"], "_fields": {"date": "", "program": "", "kind": "risk", "item": "the kind of proposal", "answer": "accepted|rejected"}}
 {"_schema": "suggestion", "_version": "1", "_append_only": true, "_required": ["id","date","key","answer"], "_fields": {"id": "S-xxxxxx, from the key", "date": "", "key": "the pattern", "text": "", "answer": "accept|reject|snooze", "until": "end of a snooze"}}
 '''
@@ -78,6 +80,7 @@ FILE_SCHEMAS = {
     "issues.jsonl": "issue", "gate-results.jsonl": "gate-result", "skill-usage.jsonl": "skill-usage",
     "outbox.jsonl": "outbox", "learnings.jsonl": "learning", "failures.jsonl": "failure",
     "feedback.jsonl": "feedback", "audit-log.jsonl": "audit",
+    "sessions.jsonl": "session", "open-work.jsonl": "open-work",
     "choices.jsonl": "choice", "suggestions.jsonl": "suggestion",
 }
 
@@ -471,7 +474,33 @@ def print_json(data):
 
 # ---------- command line ----------
 
-def postflight(skill, program, gates, summary, minutes=0, notes="", open_work=(), outputs=()):
+def open_work(slug):
+    return [w for w in last_per_id(read_jsonl(ROOT / "programs" / slug / "open-work.jsonl")) if w["status"] == "open"]
+
+
+def last_session(slug):
+    """The last session that said where things stand, or {}."""
+    return next((s for s in reversed(read_jsonl(ROOT / "programs" / slug / "sessions.jsonl")) if s["summary"]), {})
+
+
+def record_session(slug, skill, summary="", work=(), close=(), outputs=(), gate_result=""):
+    """Add to the program's own ledgers, so that work on one program never overwrites another's place."""
+    prog, now = program_dir(slug), fmt_utc(utc_now())
+    waiting = {w["id"]: w for w in open_work(slug)}
+    unknown = [c for c in close if c not in waiting]
+    if unknown:
+        raise CheckError("no open item %s in %s; the open ones are: %s" % (", ".join(unknown), slug, ", ".join(waiting) or "none"))
+    append_jsonl(prog / "sessions.jsonl", {"date": now, "skill": skill, "summary": summary, "gate_result": gate_result, "outputs": [rel(o) for o in outputs]})
+    for c in dict.fromkeys(close):
+        append_jsonl(prog / "open-work.jsonl", dict(waiting.pop(c), status="done", closed_date=now, _supersedes=now))
+    known = {w["text"] for w in waiting.values()}
+    for text in dict.fromkeys(t.strip() for t in work):
+        if text and text not in known:
+            append_jsonl(prog / "open-work.jsonl", {"date": now, "text": text, "skill": skill, "status": "open", "closed_date": ""}, "W")
+    write_json(ROOT / "operations/session-state.json", {"updated": now, "last_skill": skill, "program": slug})
+
+
+def postflight(skill, program, gates, summary="", minutes=0, notes="", work=(), outputs=(), close=()):
     """One gate-results line per gate, one skill-usage line, and the session state. Keeps a private copy of each
     output as it was written, so that learn.py can see what the person changes later."""
     for out in outputs:
@@ -481,6 +510,10 @@ def postflight(skill, program, gates, summary, minutes=0, notes="", open_work=()
         copy = PRIVATE / "drafts" / skill / out.resolve().relative_to(ROOT.resolve())
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_bytes(out.read_bytes())
+    here = (ROOT / "programs" / program).is_dir()
+    unknown = set(close) - {w["id"] for w in open_work(program)}
+    if unknown:
+        raise CheckError("no open item %s in %s" % (", ".join(sorted(unknown)), program))
     now = fmt_utc(utc_now())
     ops = ROOT / "operations"
     for gate, value in gates.items():
@@ -494,8 +527,10 @@ def postflight(skill, program, gates, summary, minutes=0, notes="", open_work=()
     overall = "fail" if "fail" in results else ("skipped" if results and set(results) == {"skipped"} else "pass")
     append_jsonl(ops / "skill-usage.jsonl", {"date": now, "skill": skill, "program": program,
                                              "minutes": minutes, "gate_result": overall, "notes": notes})
-    write_json(ops / "session-state.json", {"updated": now, "last_skill": skill, "program": program,
-                                            "summary": summary, "open_work": list(open_work)})
+    if here:
+        record_session(program, skill, summary, work, close, outputs, overall)
+    else:       # not onboarded yet, so it has no folder of its own
+        write_json(ops / "session-state.json", {"updated": now, "last_skill": skill, "program": program, "summary": summary, "open_work": list(work)})
     return overall
 
 
@@ -512,10 +547,11 @@ def main():
     p.add_argument("--skill", required=True)
     p.add_argument("--program", required=True)
     p.add_argument("--gates", required=True, help='{"gate": "pass"} or {"gate": {"result": "fail", "findings": 2, "notes": ""}}')
-    p.add_argument("--summary", required=True)
+    p.add_argument("--summary", default="", help="where things stand; empty keeps the last one")
     p.add_argument("--minutes", type=int, default=0)
     p.add_argument("--notes", default="")
-    p.add_argument("--open-work", action="append", default=[])
+    p.add_argument("--open-work", action="append", default=[], help="something left to do; repeat for more")
+    p.add_argument("--close", action="append", default=[], metavar="W-NNN", help="an open item that is finished; repeat for more")
     p.add_argument("--output", action="append", default=[], help="the file the skill wrote; repeat for more")
     args = ap.parse_args()
     if args.cmd == "append":
@@ -529,7 +565,16 @@ def main():
             print(dumps(r))
     else:
         print("gates: " + postflight(args.skill, args.program, json.loads(args.gates), args.summary,
-                                     args.minutes, args.notes, args.open_work, args.output))
+                                     args.minutes, args.notes, args.open_work, args.output, args.close))
+        if (ROOT / "programs" / args.program).is_dir():
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            try:
+                import knowledge
+                b = knowledge.build(args.program)
+                for k in b.kept:
+                    print("your edit of a generated page was kept in knowledge/%s" % k)
+            except Exception as e:      # the run itself is already recorded
+                print("the knowledge pages were not updated: %s" % e, file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ triggers: [risks, RAID log, issues, what needs escalating, what are we worried a
 ## Context to load
 
 - What I have told you before: `python3 scripts/learn.py recall --skill raid-review --program <slug>`. Apply it
+- What was decided or tried before: `python3 scripts/knowledge.py search '<topic>' --program <slug>`. Open the source
+  before you rely on a match
 - `programs/<slug>/raid.jsonl` through `python3 scripts/lib/common.py show programs/<slug>/raid.jsonl`
 - `programs/<slug>/cache/<date>/status-pack.json` (run `python3 scripts/status_pack.py --program <slug>` if it is missing)
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json`

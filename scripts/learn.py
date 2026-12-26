@@ -25,6 +25,7 @@ import common  # noqa: E402
 
 CATEGORIES = ("correction", "decision", "preference", "state-change", "procedure")
 NEED, LAST = 3, 5
+RECALL = 25                     # lessons read before a skill writes; the closest and newest come first
 KEEP = ("not covered", "decision", "the decision")      # S3 and S5 require these sections
 QUIET_SKILLS = ("session-boot", "program-onboard")      # run at fixed moments, so they say nothing about habits
 SAMPLE = "fixture"
@@ -66,7 +67,16 @@ def recall(skill, program, audience=""):
     def fits(r):
         return (r.get("program") or program) == program and (r.get("skill") or skill) == skill and (
             not audience or (r.get("audience") or audience) == audience)
-    return [r for r, _ in lessons(program) if fits(r)]
+    found, seen = [], set()
+    for r in reversed([r for r, _ in lessons(program) if fits(r)]):     # of two that say the same, keep the newer
+        text = re.sub(r"\W+", " ", r["fact"]).strip().lower()
+        if text not in seen:
+            seen.add(text)
+            found.append(r)
+
+    def closeness(r):
+        return sum(bool(r.get(k)) for k in ("program", "skill", "audience")), r["category"] in ("correction", "preference"), r["date"]
+    return sorted(found, key=closeness, reverse=True)
 
 
 # ---------- notice ----------
@@ -225,6 +235,7 @@ def main():
     r.add_argument("--skill", required=True)
     r.add_argument("--program", required=True)
     r.add_argument("--audience", default="")
+    r.add_argument("--all", action="store_true", help="every lesson that applies, not only the closest %d" % RECALL)
     f = sub.add_parser("forget", help="stop applying a saved fact")
     f.add_argument("id")
     c = sub.add_parser("choice", help="record that a proposal was accepted or turned down")
@@ -244,8 +255,10 @@ def main():
         print("%s (%s) → %s: %s" % ("✓ saved" if new else "already saved", rec["category"], common.rel(path), rec["fact"]))
     elif args.cmd == "recall":
         found = recall(args.skill, args.program, args.audience)
-        for x in found:
+        for x in found if args.all else found[:RECALL]:
             print("- %s%s%s" % (x["id"] + " " if x.get("id") else "", "[for %s] " % x["audience"] if x.get("audience") else "", x["fact"]))
+        if len(found) > RECALL and not args.all:
+            print("%d more apply and are not shown. See them with --all, and retire old ones with forget." % (len(found) - RECALL))
         print("These never override RULES.md, a gate or a number from a script." if found else "nothing saved applies here")
     elif args.cmd == "forget":
         hit = next(((x, p) for x, p in lessons() if x.get("id") == args.id), None)

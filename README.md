@@ -89,6 +89,21 @@ them, and what depends on what. Then it lists where the diagram, the code and th
 
 It changes nothing in your repositories, and the map stays in the program's folder, which git ignores.
 
+## Picking up where you left off
+
+Each program keeps its own place, so you can switch between programs, chats and agents without losing it. After every
+skill, a script saves the session and rebuilds the program's pages in `programs/<slug>/knowledge/`: the goal, where you
+left off, one page per risk and decision, people, the system map, lessons and a log. Start with its `index.md`.
+
+- **To resume:** `/session-boot`, or `python3 scripts/briefing.py --program my-program`.
+- **To find something:** `python3 scripts/knowledge.py search "sandbox quota"` looks in every program's records, reports,
+  notes and lessons. If nothing matches, it lists where it looked.
+- **To stop half way:** ask the agent to save where you are. A chat you close without a skill run or a note is not saved.
+- **Your own pages** go in `knowledge/notes/`. If you edit a generated page, your version is moved there, not lost.
+
+The pages follow the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) 0.3, so other
+tools can read them. They are a copy: the ledgers stay the record, and private lessons are left out.
+
 ## How it learns from you
 
 - **It remembers.** Say "directors don't want issue keys" and it saves that. Every skill reads what applies before it writes.
@@ -137,6 +152,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 
 | Script | What it does | Example |
 |---|---|---|
+| `knowledge.py` | Builds each program's pages, searches everything, and saves where you stopped | `python3 scripts/knowledge.py search "quota" --program fixture` |
 | `learn.py` | Remembers what you say, notices what you repeat, suggests what to change | `python3 scripts/learn.py suggest` |
 | `briefing.py` | What needs attention now, in under 40 lines | `python3 scripts/briefing.py` |
 | `freshness_check.py` | Charters that nobody has reviewed lately | `python3 scripts/freshness_check.py` |

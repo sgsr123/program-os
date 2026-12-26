@@ -23,6 +23,10 @@ COPILOT_RULES = """## Working in Copilot agent mode
 - Real programs stay on this machine: git ignores every folder in `programs/` except `fixture`, and the commit
   check refuses a new line that names one. Leave such a file out of the commit. Never force it, reword it or
   use `--no-verify`.
+- To pick a program up again: `python3 scripts/briefing.py --program <slug>`. In post-flight, add `--open-work '<item>'` for
+  each thing left to do and `--close W-NNN` for each one finished. Outside a skill, save at once when I decide something,
+  change topic or stop: `python3 scripts/knowledge.py note --program <slug> --summary '<where we are>' --open-work '<item>'`.
+  Before you say that something was never discussed or decided, run `python3 scripts/knowledge.py search '<words>'`.
 - To remember something I tell you (S8): `python3 scripts/learn.py save --category <category> --fact '<fact>'`,
   plus `--skill`, `--program` or `--audience` when it applies only there. It is kept on this machine. Use
   `--shared` only when I say others may read it. When I answer a suggestion from the briefing, run

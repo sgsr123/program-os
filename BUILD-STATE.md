@@ -53,6 +53,7 @@ Resume here: continue from the first unchecked step. Steps are those of §9 of t
 - Added `learn.py`: remember, notice and suggest, kept in `memory/private/` (ignored by git). Self-changes to skills and forecast calibration are left out on purpose. Its patterns have been tested only on simulated use.
 - Real programs are ignored by git and refused by the commit check (`check_secrets.py`), because the repository is public.
 - Added `/system-map` (`system_map.py`, `lib/diagrams.py`): code and diagrams. Test cases and test results are a later step. Tried on two real Python repositories; the other languages and all diagrams are tested only on small planted examples.
+- Session state moved into each program (`sessions.jsonl`, `open-work.jsonl`). Before, one shared file held it, so a second program or skill erased it. Added `knowledge.py`: OKF 0.3 pages and search. `learn.py recall` shows at most 25 lessons and counts the rest. Copilot hooks and program types are later steps.
 
 ## Pending (step 9 and §7c)
 

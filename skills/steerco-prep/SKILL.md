@@ -10,6 +10,8 @@ triggers: [steerco, steering committee, pre-read, decision memo, escalate to lea
 ## Context to load
 
 - What I have told you before: `python3 scripts/learn.py recall --skill steerco-prep --program <slug>`. Apply it
+- What was decided or tried before: `python3 scripts/knowledge.py search '<topic>' --program <slug>`. Open the source
+  before you rely on a match
 - `programs/<slug>/charter.json`, `decisions.jsonl`, the latest file in `programs/<slug>/status/`
 - `network/stakeholders.json` and `programs/<slug>/stakeholders.json` (who may decide this)
 - `identity/voice.md`, the steerco row

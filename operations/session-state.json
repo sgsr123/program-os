@@ -1,11 +1,5 @@
 {
-  "updated": "2026-12-26T00:40:41Z",
-  "last_skill": "session-boot",
-  "program": "fixture",
-  "summary": "Build finished in fixtures mode; verify_build.py exits 0. The explainer in docs/ matches this build. Next: the two-agent parity check, then /program-onboard for a real program.",
-  "open_work": [
-    "R-003, R-007 and A-005 (fixture) have no owner",
-    "Five proposed risks from the RAID review wait for a yes or no",
-    "Copilot tool names are unprobed; run /program-onboard step 1 there"
-  ]
+  "updated": "2026-12-26T02:37:48Z",
+  "last_skill": "note",
+  "program": "fixture"
 }

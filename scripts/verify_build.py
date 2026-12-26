@@ -38,6 +38,7 @@ config/outward-tools.json config/skills.json portfolio/portfolio.json network/st
 memory/learnings.jsonl memory/failures.jsonl memory/heuristics.json operations/session-state.json operations/gate-results.jsonl
 operations/skill-usage.jsonl operations/feedback.jsonl operations/audit-log.jsonl operations/outbox.jsonl
 programs/fixture/charter.json programs/fixture/raid.jsonl programs/fixture/decisions.jsonl programs/fixture/actions.jsonl
+programs/fixture/sessions.jsonl programs/fixture/open-work.jsonl programs/fixture/knowledge/index.md
 programs/fixture/dependencies.jsonl programs/fixture/forecasts.jsonl programs/fixture/ships.jsonl programs/fixture/status programs/fixture/memos
 scripts/lib/common.py fixtures/expected.json tests""".split()
 

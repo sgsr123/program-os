@@ -1,0 +1,4 @@
+{"_schema": "open-work", "_version": "1", "_append_only": true, "_required": ["id", "date", "text", "status"], "_fields": {"id": "W-NNN", "date": "when it was opened", "text": "", "skill": "", "status": "open|done", "closed_date": ""}}
+{"id": "W-001", "date": "2026-12-26T02:37:48Z", "text": "R-003, R-007 and A-005 (fixture) have no owner", "skill": "note", "status": "open", "closed_date": ""}
+{"id": "W-002", "date": "2026-12-26T02:37:48Z", "text": "Five proposed risks from the RAID review wait for a yes or no", "skill": "note", "status": "open", "closed_date": ""}
+{"id": "W-003", "date": "2026-12-26T02:37:48Z", "text": "Copilot tool names are unprobed; run /program-onboard step 1 there", "skill": "note", "status": "open", "closed_date": ""}
