@@ -190,6 +190,26 @@ class TestItLooksAfterItself(IndexCase):
         with self.assertRaises(common.CheckError):
             si.search("quota", ["pay"], False)
 
+    def test_the_slower_of_two_first_searches_keeps_what_the_faster_one_built(self):
+        class Slow:
+            """A connection that is overtaken just before it takes the lock."""
+            overtaken = False
+
+            def __init__(self, con):
+                self.con = con
+
+            def __getattr__(self, name):
+                return getattr(self.con, name)
+
+            def execute(self, sql, *a):
+                if sql.startswith("BEGIN") and not self.overtaken:
+                    self.overtaken = True
+                    si.sync(["pay"])
+                return self.con.execute(sql, *a)
+        si.forget()
+        done = si.use(lambda con: si.update(Slow(con), ["pay"]))
+        self.assertEqual((done.rebuilt, done.written), (False, 0))
+
     def test_two_agents_at_once(self):
         def one(n):
             return run("scripts/knowledge.py", "search", "quota", "--program", "pay", root=self.root)

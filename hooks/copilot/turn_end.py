@@ -16,7 +16,7 @@ EVERY = 5
 WAIT = 2.0        # seconds. Copilot writes the end of the turn about 0.1 s after it starts this hook
 MARK = "[Program OS]"
 SAVED = re.compile(r"\bknowledge\.py\s+note\b|\bcommon\.py\s+postflight\b")
-APPENDED = re.compile(r"\bcommon\.py\s+append\s+\S*programs/")
+APPENDED = re.compile(r"\bcommon\.py\s+append\s+\S*programs[/\\]")
 PROGRAM_FILE = re.compile(r"(^|[/\\])programs[/\\][^/\\]+[/\\](?!cache[/\\]|knowledge[/\\])")
 SAVE = ("%s: nothing from this part of the chat is saved yet. If something was decided, changed or left open, run "
         "python3 scripts/knowledge.py note --program <slug> --summary '<where we are>' --open-work '<item>' now. If nothing "

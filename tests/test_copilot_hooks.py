@@ -120,7 +120,7 @@ class TestGuard(CopilotCase):
             self.assertNotEqual(self.refused(self.command(text + " --force")), "")
 
     def at_root(self, event):
-        return json.loads(json.dumps(event).replace("/repo", str(self.root)))
+        return json.loads(json.dumps(event).replace("/repo", json.dumps(str(self.root))[1:-1]))
 
     def test_a_ledger_can_only_grow(self):
         for tool in ("create", "edit", "apply_patch"):

@@ -267,19 +267,25 @@ def store(con, slug, place, p, name, sign, sha, seen, done):
     con.execute("INSERT OR REPLACE INTO file VALUES (?, ?, ?, ?, ?)", (name, slug, sign, sha, seen))
 
 
+def current(con, now_is):
+    """Whether the index was made by this version of the code."""
+    made = con.execute("SELECT count(*) FROM sqlite_master WHERE name = 'meta'").fetchone()[0]
+    return bool(made) and con.execute("SELECT version FROM meta").fetchall() == [(now_is,)]
+
+
 def update(con, slugs):
     """Bring the index up to date with these programs' files, and forget programs that are gone."""
     done, now_is = Sync(), version()
-    fresh = con.execute("SELECT count(*) FROM sqlite_master WHERE name = 'meta'").fetchone()[0]
-    if not fresh or con.execute("SELECT version FROM meta").fetchall() != [(now_is,)]:
+    if not current(con, now_is):
         con.execute("BEGIN IMMEDIATE")
-        for t in ("meta", "file", "entry", "terms"):
-            con.execute("DROP TABLE IF EXISTS " + t)
-        for statement in SCHEMA.split(";\n"):
-            con.execute(statement)
-        con.execute("INSERT INTO meta VALUES (?)", (now_is,))
+        if not current(con, now_is):        # another search may have built it while this one waited for the lock
+            for t in ("meta", "file", "entry", "terms"):
+                con.execute("DROP TABLE IF EXISTS " + t)
+            for statement in SCHEMA.split(";\n"):
+                con.execute(statement)
+            con.execute("INSERT INTO meta VALUES (?)", (now_is,))
+            done.rebuilt = True
         con.execute("COMMIT")
-        done.rebuilt = True
     known = {r[0]: r[1:] for r in con.execute("SELECT path, slug, signature, sha, seen FROM file")}
     todo, there = [], set()
     for slug, place, p in files(slugs):

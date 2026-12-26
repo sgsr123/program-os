@@ -38,3 +38,6 @@ jobs:
       - name: Full build check
         if: always()
         run: python scripts/verify_build.py
+      - name: Every unit test error in full, if something failed
+        if: failure()
+        run: python -m unittest discover -s tests

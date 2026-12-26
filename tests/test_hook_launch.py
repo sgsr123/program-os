@@ -41,14 +41,16 @@ def matcher(script):
 class LaunchCase(RootCase):
     @classmethod
     def setUpClass(cls):
-        """A copy of the repo whose path has a space and brackets, and a folder outside it to start from."""
+        """A copy of the repo whose path has a space and brackets, one without brackets, and a folder outside both."""
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.repo, cls.away = Path(tmp.name) / "My Programs [x]", Path(tmp.name) / "else where"
         cls.away.mkdir()
-        for d in ("hooks", "scripts", "config"):
-            shutil.copytree(REPO / d, cls.repo / d, ignore=shutil.ignore_patterns("__pycache__"))
-        common.git("init", "-q", str(cls.repo))
+        cls.plain = Path(tmp.name) / "My Programs"
+        for repo in (cls.repo, cls.plain):
+            for d in ("hooks", "scripts", "config"):
+                shutil.copytree(REPO / d, repo / d, ignore=shutil.ignore_patterns("__pycache__"))
+            common.git("init", "-q", str(repo))
 
     def start(self, shell, command, event, cwd, **env):
         env = dict(os.environ, **dict({"CLAUDE_PROJECT_DIR": str(self.repo), "PROGRAM_OS_ROOT": str(self.root)}, **env))
@@ -109,15 +111,16 @@ class TestCopilot(LaunchCase):
     def test_every_event_starts_from_either_shell(self):
         def check(shell):
             field = "powershell" if shell in ("pwsh", "powershell") else "bash"
-            code, out, err = self.start(shell, COPILOT["sessionStart"][0][field], {"source": "new"}, self.repo / "scripts")
+            repo = self.plain if shell == "powershell" else self.repo       # Windows PowerShell 5.1 cannot start in a folder with brackets
+            code, out, err = self.start(shell, COPILOT["sessionStart"][0][field], {"source": "new"}, repo / "scripts")
             if code or "Program OS briefing" not in json.loads(out)["additionalContext"]:
                 return "briefing: %s %s %s" % (code, out, err)
             for tool in ("bash", "powershell"):
                 for text, refused in ((PUSH, True), ("git status", False)):
-                    code, out, err = self.start(shell, COPILOT["preToolUse"][0][field], {"toolName": tool, "toolArgs": {"command": text}}, self.repo)
+                    code, out, err = self.start(shell, COPILOT["preToolUse"][0][field], {"toolName": tool, "toolArgs": {"command": text}}, repo)
                     if code or ("deny" in out) != refused:
                         return "%s %s gave %s %s %s" % (tool, text, code, out, err)
-            code, out, err = self.start(shell, COPILOT["agentStop"][0][field], {"sessionId": "none"}, self.repo)
+            code, out, err = self.start(shell, COPILOT["agentStop"][0][field], {"sessionId": "none"}, repo)
             if code:
                 return "end of turn: %s %s" % (code, err)
         self.everywhere(check)
