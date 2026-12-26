@@ -93,3 +93,7 @@ Every script takes `--help`, prints JSON or plain text, and exits non-zero when 
 The forecast resamples each team's recent throughput. It does not model waiting on dependencies, holidays you have not
 listed, or a change that has not happened yet. When a team's recent rate differs from its earlier rate by more than half
 again, the forecast says `unstable`. Read that word before you read the date.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
